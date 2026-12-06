@@ -1279,52 +1279,73 @@ namespace BetterJoyForCemu {
             }
         }
 
-        private byte[] ReadStickCalibration(bool left, Func<byte[], Action<byte[], int>, byte[]> exchange) {
+        private const ushort NominalProStickDeadzone = 200;
+
+        private bool LoadStickCalibration(bool left, ushort[] calibration, Func<byte[], Action<byte[], int>, byte[]> exchange) {
             try {
                 byte[] user = ReadSpiCalibration(0x80, left ? (byte)0x12 : (byte)0x1d, 9, exchange);
-                if (user.Any(value => value != 0xff)) {
+                if (user.Any(value => value != 0xff) && DecodeStickCalibration(user, left, calibration)) {
                     form.AppendTextBox("Using user stick calibration data.\r\n");
-                    return user;
+                    return true;
                 }
             } catch (MissingSpiCalibrationException error) when (CanUseUsbFallback(error)) {
                 form.AppendTextBox("USB Pro user stick calibration unavailable; trying factory calibration.\r\n");
             }
+
             byte[] factory = ReadSpiCalibration(0x60, left ? (byte)0x3d : (byte)0x46, 9, exchange);
-            form.AppendTextBox("Using factory stick calibration data.\r\n");
-            return factory;
+            if (DecodeStickCalibration(factory, left, calibration)) {
+                form.AppendTextBox("Using factory stick calibration data.\r\n");
+                return true;
+            }
+
+            form.AppendTextBox(String.Format("Invalid factory {0} stick calibration ({1}); using nominal stick calibration.\r\n",
+                left ? "left" : "right", String.Join(", ", calibration)));
+            calibration[0] = calibration[1] = calibration[4] = calibration[5] = 0x780;
+            calibration[2] = calibration[3] = 0x800;
+            return false;
+        }
+
+        private bool DecodeStickCalibration(byte[] data, bool left, ushort[] calibration) {
+            // Left blocks start with the positive span, right blocks with the center.
+            for (int pair = 0; pair < 3; pair++) {
+                int offset = pair * 3;
+                int index = (left ? pair : (pair + 1) % 3) * 2;
+                calibration[index] = (ushort)(data[offset] | ((data[offset + 1] & 0x0f) << 8));
+                calibration[index + 1] = (ushort)((data[offset + 1] >> 4) | (data[offset + 2] << 4));
+            }
+
+            return !isPro || (IsValidProStickAxis(calibration[0], calibration[2], calibration[4]) &&
+                IsValidProStickAxis(calibration[1], calibration[3], calibration[5]));
+        }
+
+        private static bool IsValidProStickAxis(ushort positiveSpan, ushort center, ushort negativeSpan) {
+            // A positive span may use the exclusive upper bound of the 12-bit range.
+            return positiveSpan > 0 && positiveSpan < 0xfff && center < 0xfff &&
+                negativeSpan > 0 && negativeSpan <= center && center + positiveSpan <= 0x1000;
         }
 
         private void LoadDeviceCalibration(Func<byte[], Action<byte[], int>, byte[]> exchange) {
             byte[] ReadSPI(byte high, byte low, uint length) => ReadSpiCalibration(high, low, length, exchange);
-            byte[] buf_ = ReadStickCalibration(isLeft, exchange);
-            stick_cal[isLeft ? 0 : 2] = (UInt16)((buf_[1] << 8) & 0xF00 | buf_[0]); // X Axis Max above center
-            stick_cal[isLeft ? 1 : 3] = (UInt16)((buf_[2] << 4) | (buf_[1] >> 4));  // Y Axis Max above center
-            stick_cal[isLeft ? 2 : 4] = (UInt16)((buf_[4] << 8) & 0xF00 | buf_[3]); // X Axis Center
-            stick_cal[isLeft ? 3 : 5] = (UInt16)((buf_[5] << 4) | (buf_[4] >> 4));  // Y Axis Center
-            stick_cal[isLeft ? 4 : 0] = (UInt16)((buf_[7] << 8) & 0xF00 | buf_[6]); // X Axis Min below center
-            stick_cal[isLeft ? 5 : 1] = (UInt16)((buf_[8] << 4) | (buf_[7] >> 4));  // Y Axis Min below center
-
+            bool primaryCalibrated = LoadStickCalibration(isLeft, stick_cal, exchange);
             PrintArray(stick_cal, len: 6, start: 0, format: "Stick calibration data: {0:S}");
 
             if (isPro) {
-                buf_ = ReadStickCalibration(!isLeft, exchange);
-                stick2_cal[!isLeft ? 0 : 2] = (UInt16)((buf_[1] << 8) & 0xF00 | buf_[0]); // X Axis Max above center
-                stick2_cal[!isLeft ? 1 : 3] = (UInt16)((buf_[2] << 4) | (buf_[1] >> 4));  // Y Axis Max above center
-                stick2_cal[!isLeft ? 2 : 4] = (UInt16)((buf_[4] << 8) & 0xF00 | buf_[3]); // X Axis Center
-                stick2_cal[!isLeft ? 3 : 5] = (UInt16)((buf_[5] << 4) | (buf_[4] >> 4));  // Y Axis Center
-                stick2_cal[!isLeft ? 4 : 0] = (UInt16)((buf_[7] << 8) & 0xF00 | buf_[6]); // X Axis Min below center
-                stick2_cal[!isLeft ? 5 : 1] = (UInt16)((buf_[8] << 4) | (buf_[7] >> 4));  // Y Axis Min below center
-
+                bool secondaryCalibrated = LoadStickCalibration(!isLeft, stick2_cal, exchange);
                 PrintArray(stick2_cal, len: 6, start: 0, format: "Stick calibration data: {0:S}");
-
-                buf_ = ReadSPI(0x60, (!isLeft ? (byte)0x86 : (byte)0x98), 16);
-                deadzone2 = (UInt16)((buf_[4] << 8) & 0xF00 | buf_[3]);
+                deadzone2 = NominalProStickDeadzone;
+                if (secondaryCalibrated) {
+                    byte[] parameters = ReadSPI(0x60, !isLeft ? (byte)0x86 : (byte)0x98, 16);
+                    deadzone2 = (ushort)(((parameters[4] & 0x0f) << 8) | parameters[3]);
+                }
             }
 
-            buf_ = ReadSPI(0x60, (isLeft ? (byte)0x86 : (byte)0x98), 16);
-            deadzone = (UInt16)((buf_[4] << 8) & 0xF00 | buf_[3]);
+            deadzone = NominalProStickDeadzone;
+            if (primaryCalibrated) {
+                byte[] parameters = ReadSPI(0x60, isLeft ? (byte)0x86 : (byte)0x98, 16);
+                deadzone = (ushort)(((parameters[4] & 0x0f) << 8) | parameters[3]);
+            }
 
-            buf_ = ReadSPI(0x80, 0x28, 10);
+            byte[] buf_ = ReadSPI(0x80, 0x28, 10);
             acc_neutral[0] = (Int16)(buf_[0] | ((buf_[1] << 8) & 0xff00));
             acc_neutral[1] = (Int16)(buf_[2] | ((buf_[3] << 8) & 0xff00));
             acc_neutral[2] = (Int16)(buf_[4] | ((buf_[5] << 8) & 0xff00));

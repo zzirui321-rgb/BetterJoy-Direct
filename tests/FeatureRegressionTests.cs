@@ -78,6 +78,87 @@ class FeatureRegressionTests {
         Console.WriteLine("PASS: USB-only streaming calibration fallback, factory preference, strict reply validation, and neutral gameplay input");
     }
 
+    static void PackStickAxes(byte[] report, int offset, int x, int y) {
+        report[offset] = (byte)x;
+        report[offset + 1] = (byte)((x >> 8) | (y << 4));
+        report[offset + 2] = (byte)(y >> 4);
+    }
+
+    static void CheckInvalidProStickCalibration(MainForm form) {
+        var load = typeof(Joycon).GetMethod("LoadCalibration", BindingFlags.Instance | BindingFlags.NonPublic);
+        var process = typeof(Joycon).GetMethod("ProcessInputReport", BindingFlags.Instance | BindingFlags.NonPublic);
+        foreach (bool usb in new[] { false, true }) {
+            foreach (bool validRightFactory in new[] { false, true }) {
+                var device = new Joycon(IntPtr.Zero, true, false, .05f, true, "invalid-stick-pro", "invalid-stick-pro", 0, true, usbTransport: usb);
+                device.form = form;
+                device.battery = 4;
+                bool readRightFactory = false;
+                Func<byte[], Action<byte[], int>, byte[]> exchange = (request, observe) => {
+                    var reply = new byte[49];
+                    reply[0] = 0x21;
+                    reply[13] = 0x90;
+                    reply[14] = 0x10;
+                    Array.Copy(request, 0, reply, 15, request.Length);
+                    if (request[4] == 9) {
+                        for (int i = 20; i < 29; i++) reply[i] = 0xff;
+                        if (validRightFactory && request[0] == 0x1d && request[1] == 0x80) {
+                            // This user calibration would place the upper endpoint beyond the 12-bit range.
+                            PackStickAxes(reply, 20, 2180, 2050);
+                            PackStickAxes(reply, 23, 1200, 1200);
+                            PackStickAxes(reply, 26, 2400, 1200);
+                        }
+                        if (validRightFactory && request[0] == 0x46 && request[1] == 0x60) {
+                            readRightFactory = true;
+                            PackStickAxes(reply, 20, 2180, 2050);
+                            PackStickAxes(reply, 23, 1200, 1200);
+                            PackStickAxes(reply, 26, 1200, 1200);
+                        }
+                    }
+                    if (request[1] == 0x80 && (request[0] == 0x2e || request[0] == 0x3a))
+                        reply[21] = reply[23] = reply[25] = 0x40;
+                    observe(reply, reply.Length);
+                    return reply;
+                };
+                load.Invoke(device, new object[] { exchange });
+
+                var frame = new byte[49];
+                frame[0] = 0x30;
+                frame[2] = 0x80;
+                PackStickAxes(frame, 6, 2013, 2004);
+                PackStickAxes(frame, 9, validRightFactory ? 2180 : 1990, validRightFactory ? 2050 : 2094);
+                process.Invoke(device, new object[] { frame, 49, 0L });
+                frame[1] = 3;
+                process.Invoke(device, new object[] { frame, 49, 300L });
+                if (!device.InputReady || device.GetStick()[0] != 0 || device.GetStick()[1] != 0 ||
+                    device.GetStick2()[0] != 0 || device.GetStick2()[1] != 0)
+                    Fail("Pro sticks did not settle at center with invalid factory calibration (USB=" + usb + ")");
+                if (device.packetCounter < 6)
+                    Fail("Invalid stick calibration disabled valid Pro motion samples (USB=" + usb + ")");
+
+                frame[1] = 6;
+                frame[3] = 0x08;
+                PackStickAxes(frame, 6, 3000, 2048);
+                PackStickAxes(frame, 9, validRightFactory ? 2480 : 3000, validRightFactory ? 2050 : 2048);
+                process.Invoke(device, new object[] { frame, 49, 320L });
+                float rightX = device.GetStick2()[0];
+                if (!device.GetButton(Joycon.Button.A) || device.GetStick()[0] < 0.4f ||
+                    (validRightFactory ? !readRightFactory || Math.Abs(rightX - 0.25f) > 0.0001f : rightX < 0.4f))
+                    Fail("Pro fallback lost gameplay inputs or discarded a valid factory calibration (USB=" + usb + ")");
+
+                frame[1] = 9;
+                frame[3] = 0;
+                PackStickAxes(frame, 6, 2013, 2004);
+                PackStickAxes(frame, 9, validRightFactory ? 2180 : 1990, validRightFactory ? 2050 : 2094);
+                process.Invoke(device, new object[] { frame, 49, 340L });
+                if (device.GetButton(Joycon.Button.A) || device.GetStick()[0] != 0 || device.GetStick()[1] != 0 ||
+                    device.GetStick2()[0] != 0 || device.GetStick2()[1] != 0)
+                    Fail("Pro sticks did not return to center after movement (USB=" + usb + ")");
+            }
+        }
+        Console.WriteLine("PASS: invalid Pro stick calibration falls back on Bluetooth and USB, preserving valid calibration and motion");
+    }
+
+
     static void ExpectCalibrationFailure(MethodInfo load, Joycon device, Func<byte[], Action<byte[], int>, byte[]> exchange, string message) {
         try { load.Invoke(device, new object[] { exchange }); }
         catch (TargetInvocationException e) when (e.InnerException is IOException) { return; }
@@ -130,6 +211,7 @@ class FeatureRegressionTests {
             form.Opacity = 0;
             form.Show();
             Application.DoEvents();
+            CheckInvalidProStickCalibration(form);
             CheckUsbReceiverCalibration(form);
             var receiver = new Joycon(IntPtr.Zero, true, false, .05f, true, "receiver-test", "receiver-test", 0, true, false, false, true);
             receiver.form = form;

@@ -4,6 +4,16 @@
 
 上游基线：Davidobot/BetterJoy `b6715638a3ed1084f8968e8cafebbc6fe2ed0096`。
 
+## [Direct 0.7.5] - 2026-12-06
+
+- 修复部分 Switch Pro 手柄在校准异常时，虚拟 Xbox 摇杆静置却偏到半程的问题。正常的摇杆和陀螺仪校准继续生效。
+- 改善部分 Switch 模式 USB 接收器的连接兼容性，修复输入计数器不变时的误重连。持续收到有效输入但读不到校准的 USB 接收器仍可使用按键和摇杆，此时陀螺仪停用。
+- 连接诊断记录设备、报告计数和校准回退原因。
+
+- Fixed a half-range virtual stick offset on some Switch Pro controllers with invalid stick calibration. Valid stick and motion calibration remain active.
+- Improved compatibility with some Switch-mode USB receivers, including spurious reconnects when the input counter stays fixed. A USB receiver that streams valid input without returning calibration supports buttons and sticks in fallback mode, with motion disabled.
+- Connection diagnostics now report device information, input counters, and calibration fallback reasons.
+
 ## [Direct 0.7.4] - 2026-10-20
 
 ### 界面

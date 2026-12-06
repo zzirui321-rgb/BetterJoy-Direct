@@ -119,6 +119,7 @@ namespace BetterJoyForCemu {
 
         private volatile bool stop_polling = true;
         private bool imu_enabled = false;
+        private bool usingUsbFallbackCalibration;
         private Int16[] acc_r = { 0, 0, 0 };
         private Int16[] acc_neutral = { 0, 0, 0 };
         private Int16[] acc_sensiti = { 0, 0, 0 };
@@ -481,7 +482,7 @@ namespace BetterJoyForCemu {
             BlinkHomeLight();
             SetLEDByPlayerNum(PadId);
 
-            Subcommand(0x40, new byte[] { (imu_enabled ? (byte)0x1 : (byte)0x0) }, 1);
+            Subcommand(0x40, new byte[] { (imu_enabled && !usingUsbFallbackCalibration ? (byte)0x1 : (byte)0x0) }, 1);
             Subcommand(0x48, new byte[] { 0x01 }, 1);
 
             Subcommand(0x3, new byte[] { 0x30 }, 1);
@@ -612,29 +613,36 @@ namespace BetterJoyForCemu {
         private readonly SteamShortcutRouter steamShortcutRouter =
             new SteamShortcutRouter(new WindowsSteamShortcutEmitter());
         public bool InputReady { get { return inputGuard.IsArmed; } }
+        public string InputReportSummary { get { return inputGuard.Snapshot(); } }
         public string LastOutputError { get; private set; }
         private int ReceiveRaw() {
             if (handle == IntPtr.Zero) return -2;
             byte[] raw_buf = new byte[report_len];
             int ret = HIDapi.hid_read_timeout(handle, raw_buf, new UIntPtr(report_len), 5);
             if (stop_polling) return 0;
+            return ProcessInputReport(raw_buf, ret, inputClock.ElapsedMilliseconds);
+        }
 
-            if (ret > 0 && !inputGuard.Accept(raw_buf, ret, !(isSnes || is64), inputClock.ElapsedMilliseconds))
-                return 0;
+        private int ProcessInputReport(byte[] raw_buf, int ret, long elapsedMilliseconds) {
+            if (ret > 0) {
+                InputReportDisposition disposition = inputGuard.Observe(raw_buf, ret, !(isSnes || is64), elapsedMilliseconds);
+                if (disposition == InputReportDisposition.Invalid) return 0;
+                if (ConnectionDiagnostics.IsRunning) Timing.RecordInput(Stopwatch.GetTimestamp());
+                if (disposition == InputReportDisposition.Duplicate) return ret;
+            }
 
             if (ret > 0) {
-                if (ConnectionDiagnostics.IsRunning) Timing.RecordInput(Stopwatch.GetTimestamp());
-                // Process packets as soon as they come
-                for (int n = 0; n < 3; n++) {
-                    ExtractIMUValues(raw_buf, n);
+                bool processMotion = !usingUsbFallbackCalibration && (isSnes || is64 || inputGuard.HasNewMotionSamples);
+                for (int n = 0; n < (processMotion ? 3 : 1); n++) {
+                    if (processMotion) ExtractIMUValues(raw_buf, n);
 
                     byte lag = (byte)Math.Max(0, raw_buf[1] - ts_en - 3);
                     if (n == 0) {
-                        Timestamp += (ulong)lag * 5000; // add lag once
+                        if (processMotion) Timestamp += (ulong)lag * 5000; // add lag once
                         ProcessButtonsAndStick(raw_buf);
 
                         // process buttons here to have them affect DS4
-                        if (inputGuard.IsArmed) DoThingsWithButtons();
+                        if (inputGuard.IsArmed) DoThingsWithButtons(processMotion);
                         else {
                             Array.Clear(buttons, 0, buttons.Length);
                             Array.Clear(buttons_down, 0, buttons_down.Length);
@@ -650,11 +658,12 @@ namespace BetterJoyForCemu {
                         if (newbat != battery)
                             BatteryChanged();
                     }
-                    Timestamp += 5000; // 5ms difference
-
-                    packetCounter++;
-                    if (Program.server != null)
-                        Program.server.NewReportIncoming(this);
+                    if (processMotion) {
+                        Timestamp += 5000; // 5ms difference
+                        packetCounter++;
+                        if (Program.server != null)
+                            Program.server.NewReportIncoming(this);
+                    }
 
                     if (out_ds4 != null) {
                         try {
@@ -679,8 +688,7 @@ namespace BetterJoyForCemu {
 
 
                 if (ts_en == raw_buf[1] && !(isSnes || is64)) {
-                    form.AppendTextBox("Duplicate timestamp enqueued.\r\n");
-                    DebugPrint(string.Format("Duplicate timestamp enqueued. TS: {0:X2}", ts_en), DebugType.THREADING);
+                    DebugPrint(string.Format("Changed input with repeated controller timestamp: {0:X2}", ts_en), DebugType.THREADING);
                 }
                 ts_en = raw_buf[1];
                 DebugPrint(string.Format("Enqueue. Bytes read: {0:D}. Timestamp: {1:X2}", ret, raw_buf[1]), DebugType.THREADING);
@@ -718,7 +726,7 @@ namespace BetterJoyForCemu {
             return (invertY ? -1.0f : 1.0f) * sensitivity * pitchDelta;
         }
 
-        private void DoThingsWithButtons() {
+        private void DoThingsWithButtons(bool processMotion) {
             int powerOffButton = (int)((isPro || !isLeft || other != null) ? Button.HOME : Button.CAPTURE);
 
             long timestamp = Stopwatch.GetTimestamp();
@@ -792,6 +800,9 @@ namespace BetterJoyForCemu {
                 SimulateContinous((int)Button.SL, Config.Value("sl_r"));
                 SimulateContinous((int)Button.SR, Config.Value("sr_r"));
             }
+
+            // A fixed-counter receiver can update buttons without a new IMU sample.
+            if (!processMotion) return;
 
             // Filtered IMU data
             this.cur_rotation = AHRS.GetEulerAngles();
@@ -901,6 +912,7 @@ namespace BetterJoyForCemu {
                     if (out_ds4 != null) out_ds4.UpdateInput(new OutputControllerDualShock4InputState());
                     state = state_.DROPPED;
                     form.AppendTextBox("Dropped.\r\n");
+                    form.AppendTextBox(InputReportSummary + "\r\n");
 
                     DebugPrint("Connection lost. Is the Joy-Con connected?", DebugType.ALL);
                     break;
@@ -1193,7 +1205,7 @@ namespace BetterJoyForCemu {
             }
         }
 
-        private byte[] Subcommand(byte sc, byte[] buf, uint len, bool print = true) {
+        private byte[] Subcommand(byte sc, byte[] buf, uint len, bool print = true, Action<byte[], int> observeReport = null) {
             byte[] buf_ = new byte[report_len];
             byte[] response = new byte[report_len];
             Array.Copy(default_buf, 0, buf_, 2, 8);
@@ -1204,12 +1216,18 @@ namespace BetterJoyForCemu {
             if (global_count == 0xf) global_count = 0;
             else ++global_count;
             if (print) { PrintArray(buf_, DebugType.COMMS, len, 11, "Subcommand 0x" + string.Format("{0:X2}", sc) + " sent. Data: 0x{0:S}"); };
-            HIDapi.hid_write(handle, buf_, new UIntPtr(len + 11));
+            int written = HIDapi.hid_write(handle, buf_, new UIntPtr(len + 11));
+            if (observeReport != null && written <= 0)
+                throw new System.IO.IOException("Calibration command write failed: " + GetHidError());
             int tries = 0;
             int received;
             do {
                 Array.Clear(response, 0, response.Length);
                 int res = received = HIDapi.hid_read_timeout(handle, response, new UIntPtr(report_len), 100);
+                if (observeReport != null) {
+                    if (received < 0) throw new System.IO.IOException("Calibration read failed: " + GetHidError());
+                    observeReport(response, received);
+                }
                 if (res < 1) DebugPrint("No response.", DebugType.COMMS);
                 else if (print) { PrintArray(response, DebugType.COMMS, report_len - 1, 1, "Response ID 0x" + string.Format("{0:X2}", response[0]) + ". Data: 0x{0:S}"); }
                 tries++;
@@ -1223,75 +1241,111 @@ namespace BetterJoyForCemu {
 
         private void dump_calibration_data() {
             if (isSnes || is64 || thirdParty) {
-                short[] temp = (short[])ConfigurationManager.AppSettings["acc_sensiti"].Split(',').Select(s => short.Parse(s)).ToArray();
-                acc_sensiti[0] = temp[0]; acc_sensiti[1] = temp[1]; acc_sensiti[2] = temp[2];
-                temp = (short[])ConfigurationManager.AppSettings["gyr_sensiti"].Split(',').Select(s => short.Parse(s)).ToArray();
-                gyr_sensiti[0] = temp[0]; gyr_sensiti[1] = temp[1]; gyr_sensiti[2] = temp[2];
-                ushort[] temp2 = (ushort[])ConfigurationManager.AppSettings["stick_cal"].Split(',').Select(s => ushort.Parse(s.Substring(2), System.Globalization.NumberStyles.HexNumber)).ToArray();
-                stick_cal[0] = temp2[0]; stick_cal[1] = temp2[1]; stick_cal[2] = temp2[2];
-                stick_cal[3] = temp2[3]; stick_cal[4] = temp2[4]; stick_cal[5] = temp2[5];
-                deadzone = ushort.Parse(ConfigurationManager.AppSettings["deadzone"]);
-                temp2 = (ushort[])ConfigurationManager.AppSettings["stick2_cal"].Split(',').Select(s => ushort.Parse(s.Substring(2), System.Globalization.NumberStyles.HexNumber)).ToArray();
-                stick2_cal[0] = temp2[0]; stick2_cal[1] = temp2[1]; stick2_cal[2] = temp2[2];
-                stick2_cal[3] = temp2[3]; stick2_cal[4] = temp2[4]; stick2_cal[5] = temp2[5];
-                deadzone2 = ushort.Parse(ConfigurationManager.AppSettings["deadzone2"]);
+                LoadConfiguredCalibration();
                 return;
             }
 
             HIDapi.hid_set_nonblocking(handle, 0);
-            byte[] buf_ = ReadSPI(0x80, (isLeft ? (byte)0x12 : (byte)0x1d), 9); // get user calibration data if possible
-            bool found = false;
-            for (int i = 0; i < 9; ++i) {
-                if (buf_[i] != 0xff) {
-                    form.AppendTextBox("Using user stick calibration data.\r\n");
-                    found = true;
-                    break;
-                }
-            }
-            if (!found) {
-                form.AppendTextBox("Using factory stick calibration data.\r\n");
-                buf_ = ReadSPI(0x60, (isLeft ? (byte)0x3d : (byte)0x46), 9); // get user calibration data if possible
-            }
-            stick_cal[isLeft ? 0 : 2] = (UInt16)((buf_[1] << 8) & 0xF00 | buf_[0]); // X Axis Max above center
-            stick_cal[isLeft ? 1 : 3] = (UInt16)((buf_[2] << 4) | (buf_[1] >> 4));  // Y Axis Max above center
-            stick_cal[isLeft ? 2 : 4] = (UInt16)((buf_[4] << 8) & 0xF00 | buf_[3]); // X Axis Center
-            stick_cal[isLeft ? 3 : 5] = (UInt16)((buf_[5] << 4) | (buf_[4] >> 4));  // Y Axis Center
-            stick_cal[isLeft ? 4 : 0] = (UInt16)((buf_[7] << 8) & 0xF00 | buf_[6]); // X Axis Min below center
-            stick_cal[isLeft ? 5 : 1] = (UInt16)((buf_[8] << 4) | (buf_[7] >> 4));  // Y Axis Min below center
+            LoadCalibration((request, observe) => Subcommand(0x10, request, 5, false, observe));
+            HIDapi.hid_set_nonblocking(handle, 1);
+        }
 
+        private void LoadConfiguredCalibration() {
+            short[] temp = (short[])ConfigurationManager.AppSettings["acc_sensiti"].Split(',').Select(s => short.Parse(s)).ToArray();
+            acc_sensiti[0] = temp[0]; acc_sensiti[1] = temp[1]; acc_sensiti[2] = temp[2];
+            temp = (short[])ConfigurationManager.AppSettings["gyr_sensiti"].Split(',').Select(s => short.Parse(s)).ToArray();
+            gyr_sensiti[0] = temp[0]; gyr_sensiti[1] = temp[1]; gyr_sensiti[2] = temp[2];
+            ushort[] temp2 = (ushort[])ConfigurationManager.AppSettings["stick_cal"].Split(',').Select(s => ushort.Parse(s.Substring(2), System.Globalization.NumberStyles.HexNumber)).ToArray();
+            stick_cal[0] = temp2[0]; stick_cal[1] = temp2[1]; stick_cal[2] = temp2[2];
+            stick_cal[3] = temp2[3]; stick_cal[4] = temp2[4]; stick_cal[5] = temp2[5];
+            deadzone = ushort.Parse(ConfigurationManager.AppSettings["deadzone"]);
+            temp2 = (ushort[])ConfigurationManager.AppSettings["stick2_cal"].Split(',').Select(s => ushort.Parse(s.Substring(2), System.Globalization.NumberStyles.HexNumber)).ToArray();
+            stick2_cal[0] = temp2[0]; stick2_cal[1] = temp2[1]; stick2_cal[2] = temp2[2];
+            stick2_cal[3] = temp2[3]; stick2_cal[4] = temp2[4]; stick2_cal[5] = temp2[5];
+            deadzone2 = ushort.Parse(ConfigurationManager.AppSettings["deadzone2"]);
+        }
+
+        private bool CanUseUsbFallback(MissingSpiCalibrationException error) {
+            return isUSB && isPro && !isSnes && !is64 && error.HasInputStream;
+        }
+
+        private void LoadCalibration(Func<byte[], Action<byte[], int>, byte[]> exchange) {
+            try {
+                LoadDeviceCalibration(exchange);
+            } catch (MissingSpiCalibrationException error) when (CanUseUsbFallback(error)) {
+                LoadConfiguredCalibration();
+                usingUsbFallbackCalibration = true;
+                form.AppendTextBox("USB Pro calibration unavailable while input is streaming. Using configured stick calibration with motion disabled. " + error.Message + "\r\n");
+            }
+        }
+
+        private const ushort NominalProStickDeadzone = 200;
+
+        private bool LoadStickCalibration(bool left, ushort[] calibration, Func<byte[], Action<byte[], int>, byte[]> exchange) {
+            try {
+                byte[] user = ReadSpiCalibration(0x80, left ? (byte)0x12 : (byte)0x1d, 9, exchange);
+                if (user.Any(value => value != 0xff) && DecodeStickCalibration(user, left, calibration)) {
+                    form.AppendTextBox("Using user stick calibration data.\r\n");
+                    return true;
+                }
+            } catch (MissingSpiCalibrationException error) when (CanUseUsbFallback(error)) {
+                form.AppendTextBox("USB Pro user stick calibration unavailable; trying factory calibration.\r\n");
+            }
+
+            byte[] factory = ReadSpiCalibration(0x60, left ? (byte)0x3d : (byte)0x46, 9, exchange);
+            if (DecodeStickCalibration(factory, left, calibration)) {
+                form.AppendTextBox("Using factory stick calibration data.\r\n");
+                return true;
+            }
+
+            form.AppendTextBox(String.Format("Invalid factory {0} stick calibration ({1}); using nominal stick calibration.\r\n",
+                left ? "left" : "right", String.Join(", ", calibration)));
+            calibration[0] = calibration[1] = calibration[4] = calibration[5] = 0x780;
+            calibration[2] = calibration[3] = 0x800;
+            return false;
+        }
+
+        private bool DecodeStickCalibration(byte[] data, bool left, ushort[] calibration) {
+            // Left blocks start with the positive span, right blocks with the center.
+            for (int pair = 0; pair < 3; pair++) {
+                int offset = pair * 3;
+                int index = (left ? pair : (pair + 1) % 3) * 2;
+                calibration[index] = (ushort)(data[offset] | ((data[offset + 1] & 0x0f) << 8));
+                calibration[index + 1] = (ushort)((data[offset + 1] >> 4) | (data[offset + 2] << 4));
+            }
+
+            return !isPro || (IsValidProStickAxis(calibration[0], calibration[2], calibration[4]) &&
+                IsValidProStickAxis(calibration[1], calibration[3], calibration[5]));
+        }
+
+        private static bool IsValidProStickAxis(ushort positiveSpan, ushort center, ushort negativeSpan) {
+            // A positive span may use the exclusive upper bound of the 12-bit range.
+            return positiveSpan > 0 && positiveSpan < 0xfff && center < 0xfff &&
+                negativeSpan > 0 && negativeSpan <= center && center + positiveSpan <= 0x1000;
+        }
+
+        private void LoadDeviceCalibration(Func<byte[], Action<byte[], int>, byte[]> exchange) {
+            byte[] ReadSPI(byte high, byte low, uint length) => ReadSpiCalibration(high, low, length, exchange);
+            bool primaryCalibrated = LoadStickCalibration(isLeft, stick_cal, exchange);
             PrintArray(stick_cal, len: 6, start: 0, format: "Stick calibration data: {0:S}");
 
             if (isPro) {
-                buf_ = ReadSPI(0x80, (!isLeft ? (byte)0x12 : (byte)0x1d), 9); // get user calibration data if possible
-                found = false;
-                for (int i = 0; i < 9; ++i) {
-                    if (buf_[i] != 0xff) {
-                        form.AppendTextBox("Using user stick calibration data.\r\n");
-                        found = true;
-                        break;
-                    }
-                }
-                if (!found) {
-                    form.AppendTextBox("Using factory stick calibration data.\r\n");
-                    buf_ = ReadSPI(0x60, (!isLeft ? (byte)0x3d : (byte)0x46), 9); // get user calibration data if possible
-                }
-                stick2_cal[!isLeft ? 0 : 2] = (UInt16)((buf_[1] << 8) & 0xF00 | buf_[0]); // X Axis Max above center
-                stick2_cal[!isLeft ? 1 : 3] = (UInt16)((buf_[2] << 4) | (buf_[1] >> 4));  // Y Axis Max above center
-                stick2_cal[!isLeft ? 2 : 4] = (UInt16)((buf_[4] << 8) & 0xF00 | buf_[3]); // X Axis Center
-                stick2_cal[!isLeft ? 3 : 5] = (UInt16)((buf_[5] << 4) | (buf_[4] >> 4));  // Y Axis Center
-                stick2_cal[!isLeft ? 4 : 0] = (UInt16)((buf_[7] << 8) & 0xF00 | buf_[6]); // X Axis Min below center
-                stick2_cal[!isLeft ? 5 : 1] = (UInt16)((buf_[8] << 4) | (buf_[7] >> 4));  // Y Axis Min below center
-
+                bool secondaryCalibrated = LoadStickCalibration(!isLeft, stick2_cal, exchange);
                 PrintArray(stick2_cal, len: 6, start: 0, format: "Stick calibration data: {0:S}");
-
-                buf_ = ReadSPI(0x60, (!isLeft ? (byte)0x86 : (byte)0x98), 16);
-                deadzone2 = (UInt16)((buf_[4] << 8) & 0xF00 | buf_[3]);
+                deadzone2 = NominalProStickDeadzone;
+                if (secondaryCalibrated) {
+                    byte[] parameters = ReadSPI(0x60, !isLeft ? (byte)0x86 : (byte)0x98, 16);
+                    deadzone2 = (ushort)(((parameters[4] & 0x0f) << 8) | parameters[3]);
+                }
             }
 
-            buf_ = ReadSPI(0x60, (isLeft ? (byte)0x86 : (byte)0x98), 16);
-            deadzone = (UInt16)((buf_[4] << 8) & 0xF00 | buf_[3]);
+            deadzone = NominalProStickDeadzone;
+            if (primaryCalibrated) {
+                byte[] parameters = ReadSPI(0x60, isLeft ? (byte)0x86 : (byte)0x98, 16);
+                deadzone = (ushort)(((parameters[4] & 0x0f) << 8) | parameters[3]);
+            }
 
-            buf_ = ReadSPI(0x80, 0x28, 10);
+            byte[] buf_ = ReadSPI(0x80, 0x28, 10);
             acc_neutral[0] = (Int16)(buf_[0] | ((buf_[1] << 8) & 0xff00));
             acc_neutral[1] = (Int16)(buf_[2] | ((buf_[3] << 8) & 0xff00));
             acc_neutral[2] = (Int16)(buf_[4] | ((buf_[5] << 8) & 0xff00));
@@ -1337,25 +1391,38 @@ namespace BetterJoyForCemu {
 
                 PrintArray(gyr_neutral, len: 3, d: DebugType.IMU, format: "Factory gyro neutral position: {0:S}");
             }
-            HIDapi.hid_set_nonblocking(handle, 1);
         }
 
-        private byte[] ReadSPI(byte addr1, byte addr2, uint len, bool print = false) {
+        private sealed class MissingSpiCalibrationException : System.IO.IOException {
+            public bool HasInputStream { get; }
+
+            public MissingSpiCalibrationException(string message, bool hasInputStream) : base(message) {
+                HasInputStream = hasInputStream;
+            }
+        }
+
+        private byte[] ReadSpiCalibration(byte addr1, byte addr2, uint len, Func<byte[], Action<byte[], int>, byte[]> exchange) {
             byte[] buf = { addr2, addr1, 0x00, 0x00, (byte)len };
             byte[] read_buf = new byte[len];
-            byte[] buf_ = new byte[len + 20];
+            byte[] buf_ = Array.Empty<byte>();
+            int validInputs = 0;
+            bool receivedSpiReply = false;
 
             for (int i = 0; i < 3; ++i) {
-                buf_ = Subcommand(0x10, buf, 5, false);
+                buf_ = exchange(buf, (report, length) => {
+                    if (InputReportGuard.IsInputReport(report, length, true)) ++validInputs;
+                    if (length >= 15 && length <= report.Length && report[0] == 0x21 && report[14] == 0x10) receivedSpiReply = true;
+                });
                 if (buf_.Length >= 20 + len && buf_[0] == 0x21 && (buf_[13] & 0x80) != 0 &&
                     buf_[14] == 0x10 && buf_[15] == addr2 && buf_[16] == addr1 &&
                     buf_[17] == 0 && buf_[18] == 0 && buf_[19] == len) {
                     Array.Copy(buf_, 20, read_buf, 0, len);
-                    if (print) PrintArray(read_buf, DebugType.COMMS, len);
                     return read_buf;
                 }
             }
-            throw new System.IO.IOException("Calibration reply missing or invalid; reconnect the controller.");
+            throw new MissingSpiCalibrationException(String.Format("Calibration reply missing or invalid: address=0x{0:X2}{1:X2}, expectedDataLength={2}, replyLength={3}, replyId={4}, validInputReports={5}.",
+                addr1, addr2, len, buf_.Length, buf_.Length > 0 ? "0x" + buf_[0].ToString("X2") : "none", validInputs),
+                !receivedSpiReply && UsbConnectionHelper.IsEstablishedStream(validInputs));
         }
 
         private void PrintArray<T>(T[] arr, DebugType d = DebugType.NONE, uint len = 0, uint start = 0, string format = "{0:S}") {

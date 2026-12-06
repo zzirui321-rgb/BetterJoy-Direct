@@ -90,7 +90,7 @@ Xbox/XInput has no standard native gyro field. Applications with DSU/Cemuhook su
 
 ## Updates and project information
 
-The top-right area shows the author, **Bilibili: 蓝大丶**, and the current version. The GitHub repository link has a [Bilibili video](https://www.bilibili.com/video/BV1XUaY6hE5w) link beneath it. **Check for updates** reads this repository’s stable GitHub Release, highlights a newer version, and explains how to update. It does not replace running files or install drivers. The current application version is `0.7.4`. The bottom **Update guide** link opens the instructions at any time, even when no newer release is available.
+The top-right area shows the author, **Bilibili: 蓝大丶**, and the current version. The GitHub repository link has a [Bilibili video](https://www.bilibili.com/video/BV1XUaY6hE5w) link beneath it. **Check for updates** reads this repository’s stable GitHub Release, highlights a newer version, and explains how to update. It does not replace running files or install drivers. The current application version is `0.7.5`. The bottom **Update guide** link opens the instructions at any time, even when no newer release is available.
 
 **Check updates at startup** is enabled by default and can be turned off at the bottom of the window. Normal startup checks once, with no periodic polling; preview and diagnostic capture modes skip the check. Timeouts or GitHub rate limits leave a retry state instead of falsely reporting “up to date,” and do not interrupt controller input. Only public release information is requested: no account or token is needed, and controller data and logs are not uploaded.
 

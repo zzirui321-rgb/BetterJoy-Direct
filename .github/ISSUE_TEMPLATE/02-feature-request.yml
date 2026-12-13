@@ -1,0 +1,38 @@
+name: "功能建议 / Feature request"
+description: "分享使用场景和改进想法 / Suggest a feature or improvement"
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎分享想法！**中文或英文任选一种**，不需要懂技术。也可以[搜索已有建议](https://github.com/zzirui321-rgb/BetterJoy-Direct/issues?q=is%3Aissue%20label%3Aenhancement)，在原帖补充你的使用场景。
+        Ideas are welcome in **English or Chinese**. No technical details needed. You can also [browse existing suggestions](https://github.com/zzirui321-rgb/BetterJoy-Direct/issues?q=is%3Aissue%20label%3Aenhancement) and add your use case.
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: "什么时候会用到？ / When would you use this?"
+      description: "说说你想做什么，以及现在遇到的不便。 / What are you trying to do, and what gets in the way?"
+      placeholder: |
+        例如：两个人一起玩时，我习惯按 Xbox 的位置操作，朋友习惯按 Nintendo 的字母操作。
+        Example: I use Xbox button positions, but my friend prefers Nintendo labels when we play together.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: "希望怎样改进？ / What would you like to change?"
+      description: "描述理想的操作或结果即可。 / Describe what you’d like to do or see."
+      placeholder: |
+        例如：希望每个玩家都能单独选择按键布局，并在重连后保留。
+        Example: Let each player choose a layout and remember it after reconnecting.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: "补充信息 / Additional context"
+      description: "可补充手柄型号、游戏、现有替代办法或示意图。内容公开，请隐去个人信息。 / Add relevant controllers, games, workarounds or sketches. This is public, so remove personal information."

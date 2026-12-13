@@ -1,0 +1,90 @@
+name: "问题反馈 / Bug report"
+description: "连接、按键、漂移、延迟或其他异常 / Connection, input, drift, lag or other issues"
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！**中文或英文任选一种**。可以先[搜索已有反馈](https://github.com/zzirui321-rgb/BetterJoy-Direct/issues?q=is%3Aissue)，相同问题可直接补充到原帖。
+        Thanks for reporting! **Use English or Chinese.** You can [search existing issues](https://github.com/zzirui321-rgb/BetterJoy-Direct/issues?q=is%3Aissue) and add details to a matching report.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: "遇到了什么问题？ / What went wrong?"
+      description: "请写下操作步骤、实际现象和预期结果。如果只在某款游戏中出现，请写明游戏名。 / Include steps, actual and expected results, and the game name if it only happens in one game."
+      placeholder: |
+        例如：单个手柄正常，连上第二个后两个都明显延迟，断开一个就恢复。
+        Example: One controller works fine. Both lag after I connect a second one. Disconnecting either fixes it.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: "BetterJoy Direct 版本 / App version"
+      description: "见主界面右上角，请保留测试版后缀。无法启动可填“不清楚”。 / Check the top right of the app. Include any prerelease suffix, or enter “unknown” if it won’t open."
+      placeholder: "0.7.5 / 0.7.5-rc.2"
+    validations:
+      required: true
+
+  - type: input
+    id: controller
+    attributes:
+      label: "手柄型号与数量 / Controller model and count"
+      description: "如使用接收器或蓝牙适配器，也可注明型号。与手柄无关可填 N/A。 / Include the receiver or Bluetooth adapter model if known. Enter N/A if unrelated."
+      placeholder: "Switch Pro × 2 / Joy-Con (L + R) / J20POR × 1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: connection
+    attributes:
+      label: "连接方式 / Connection type"
+      options:
+        - "USB 数据线 / USB cable"
+        - "蓝牙 / Bluetooth"
+        - "无线接收器 / Wireless USB receiver"
+        - "多种连接方式 / Multiple connection types"
+        - "其他或不适用 / Other or not applicable"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: xbox-test
+    attributes:
+      label: "Xbox 输入测试结果 / Xbox input test result"
+      description: "在主界面点“测试 Xbox 输入”，选择虚拟 Xbox 360 手柄并打开“属性”。 / Click “Test Xbox input”, select the virtual Xbox 360 controller and open Properties."
+      options:
+        - "找不到虚拟 Xbox 360 手柄 / No virtual Xbox 360 controller"
+        - "能看到手柄，但操作无响应 / Listed but no response"
+        - "按键或摇杆异常 / Incorrect buttons or stick movement"
+        - "测试正常，游戏里异常 / Works in the test but fails in game"
+        - "测试正常 / Works as expected"
+        - "未测试或不适用 / Not tested or not applicable"
+
+  - type: input
+    id: environment
+    attributes:
+      label: "系统与相关设置 / System and settings"
+      description: "只写相关项即可，如 Windows 版本、按键布局、陀螺仪模式、Steam Input 或其他映射工具。 / Include relevant details such as Windows version, layout, gyro mode, Steam Input or other mapping tools."
+      placeholder: "Windows 11 · Nintendo · Gyro off · Steam Input off"
+
+  - type: markdown
+    attributes:
+      value: |
+        **可选：采集 30 秒诊断日志 / Optional 30-second diagnostic**
+        1. 完全退出 BetterJoy（包括托盘），双击程序目录里的 `Capture-Diagnostics.cmd`。
+           Exit BetterJoy completely, including the system tray. Run `Capture-Diagnostics.cmd` in the app folder.
+        2. 在 30 秒内尝试复现，结束后在同一目录找到最新的 `diagnostic-*.log`。
+           Try to reproduce the issue for 30 seconds. Find the newest `diagnostic-*.log` in the same folder.
+
+        **反馈公开可见。** 上传前请遮盖用户名、个人路径、设备序列号和 MAC 地址等信息。
+        **Reports are public.** Remove usernames, personal paths, serial numbers and MAC addresses before sharing.
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: "日志或截图 / Logs or screenshots"
+      description: "可粘贴相关报错，或将脱敏后的日志、截图拖到这里。没有附件也能提交。 / Paste relevant errors or drop redacted logs and screenshots here. Attachments are optional."

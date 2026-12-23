@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace BetterJoyForCemu {
     public sealed class UiTextCatalog {
@@ -35,10 +36,21 @@ namespace BetterJoyForCemu {
             this.values = values;
         }
 
+        public const string AutoCode = "auto";
+
+        // Resolves a configured language code to a catalog.
+        // "auto" (or an empty value) follows the Windows display language; any language
+        // that is not available (only Chinese and English exist) falls back to English.
         public static UiTextCatalog ForCode(string code) {
-            if (!String.IsNullOrWhiteSpace(code) && code.StartsWith("en", StringComparison.OrdinalIgnoreCase))
-                return new UiTextCatalog("en-US", English());
-            return new UiTextCatalog("zh-CN", Chinese());
+            return ForCode(code, null);
+        }
+
+        public static UiTextCatalog ForCode(string code, CultureInfo systemCulture) {
+            if (String.IsNullOrWhiteSpace(code) || code.Trim().Equals(AutoCode, StringComparison.OrdinalIgnoreCase))
+                code = (systemCulture ?? CultureInfo.CurrentUICulture).Name;
+            if (!String.IsNullOrEmpty(code) && code.Trim().StartsWith("zh", StringComparison.OrdinalIgnoreCase))
+                return new UiTextCatalog("zh-CN", Chinese());
+            return new UiTextCatalog("en-US", English());
         }
 
         public UiTextCatalog Toggle() {

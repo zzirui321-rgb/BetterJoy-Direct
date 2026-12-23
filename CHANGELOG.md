@@ -4,6 +4,12 @@
 
 上游基线：Davidobot/BetterJoy `b6715638a3ed1084f8968e8cafebbc6fe2ed0096`。
 
+## [Unreleased]
+
+- 界面语言默认跟随 Windows 显示语言（`UiLanguage=auto`）：中文系统显示中文，其他语言显示英文。仍可用语言按钮或 `UiLanguage` 手动指定，手动选择优先。
+
+- The interface language now follows the Windows display language by default (`UiLanguage=auto`): Chinese systems get Chinese, every other language gets English. The language button or the `UiLanguage` setting still overrides it, and an explicit choice always wins.
+
 ## [Direct 0.7.5] - 2026-12-06
 
 - 修复部分 Switch Pro 手柄在校准异常时，虚拟 Xbox 摇杆静置却偏到半程的问题。正常的摇杆和陀螺仪校准继续生效。

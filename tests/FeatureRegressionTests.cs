@@ -187,8 +187,18 @@ class FeatureRegressionTests {
         }
         if (chinese.Toggle().Code != "en-US" || english.Toggle().Code != "zh-CN")
             Fail("Language toggle does not switch both ways");
-        if (UiTextCatalog.ForCode(null).Code != "zh-CN" || UiTextCatalog.ForCode("en-GB").Code != "en-US")
+        if (UiTextCatalog.ForCode("en-GB").Code != "en-US" || UiTextCatalog.ForCode("zh-TW").Code != "zh-CN")
             Fail("Language normalization is inconsistent");
+        var ptBr = new System.Globalization.CultureInfo("pt-BR");
+        var zhCn = new System.Globalization.CultureInfo("zh-CN");
+        if (UiTextCatalog.ForCode("auto", zhCn).Code != "zh-CN" || UiTextCatalog.ForCode(null, zhCn).Code != "zh-CN"
+            || UiTextCatalog.ForCode("", zhCn).Code != "zh-CN")
+            Fail("Automatic language does not follow a Chinese system language");
+        if (UiTextCatalog.ForCode("auto", ptBr).Code != "en-US" || UiTextCatalog.ForCode("fr-FR").Code != "en-US"
+            || UiTextCatalog.ForCode("pt-BR", zhCn).Code != "en-US" || UiTextCatalog.ForCode("en-US", zhCn).Code != "en-US")
+            Fail("Unsupported or explicit languages do not resolve to English");
+        if (UiTextCatalog.ForCode("zh-CN", ptBr).Code != "zh-CN")
+            Fail("An explicit language must override the system language");
         if (chinese["LanguageButton"] == english["LanguageButton"])
             Fail("Language button does not expose the target language");
 

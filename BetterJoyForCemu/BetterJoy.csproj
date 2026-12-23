@@ -138,6 +138,7 @@
     <Compile Include="RuntimeOptions.cs" />
     <Compile Include="SteamShortcutRouter.cs" />
     <Compile Include="UiTextCatalog.cs" />
+    <Compile Include="UiTheme.cs" />
     <Compile Include="ViGEmBusInstaller.cs" />
     <Compile Include="ConnectionDiagnostics.cs" />
     <Compile Include="ControllerTiming.cs" />

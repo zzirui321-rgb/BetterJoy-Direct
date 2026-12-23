@@ -192,6 +192,54 @@ class FeatureRegressionTests {
         if (chinese["LanguageButton"] == english["LanguageButton"])
             Fail("Language button does not expose the target language");
 
+        if (english["ThemeDark"] != "Dark" || english["ThemeLight"] != "Light" || english["ThemeAuto"] != "Auto" ||
+            !english["ThemeButton"].StartsWith("Theme") || chinese["ThemeDark"] == english["ThemeDark"] ||
+            chinese["ThemeButton"] == english["ThemeButton"])
+            Fail("Theme button labels are missing or in the wrong language catalog");
+        if (!UiTheme.ForCode("dark", false).IsDark || UiTheme.ForCode("light", true).IsDark)
+            Fail("An explicit theme must override the Windows setting");
+        if (!UiTheme.ForCode("auto", true).IsDark || UiTheme.ForCode("auto", false).IsDark)
+            Fail("The automatic theme does not follow the Windows setting");
+        foreach (string unknown in new string[] { null, "", "  ", "blue", "Auto" }) {
+            UiTheme fallback = UiTheme.ForCode(unknown, true);
+            if (fallback.Mode != UiTheme.AutoMode || !fallback.IsDark)
+                Fail("Unknown or empty theme '" + unknown + "' must behave as auto");
+        }
+        if (UiTheme.ForCode(" DARK ", false).Mode != UiTheme.DarkMode)
+            Fail("Theme names are not normalized");
+        UiTheme cycle = UiTheme.ForCode("auto", true);
+        string order = cycle.Mode; cycle = cycle.Next(); order += ">" + cycle.Mode;
+        cycle = cycle.Next(); order += ">" + cycle.Mode; cycle = cycle.Next(); order += ">" + cycle.Mode;
+        if (order != "auto>light>dark>auto" || !cycle.IsDark)
+            Fail("Theme button does not cycle auto > light > dark > auto: " + order);
+        UiTheme blendLight = UiTheme.ForCode("light", false), blendDark = UiTheme.ForCode("dark", false);
+        if (UiTheme.Blend(blendLight, blendDark, 0f).Window != blendLight.Window ||
+            UiTheme.Blend(blendLight, blendDark, 1f).Window != blendDark.Window ||
+            UiTheme.Blend(blendLight, blendDark, 1f).Mode != UiTheme.DarkMode ||
+            UiTheme.Mix(System.Drawing.Color.Black, System.Drawing.Color.White, 0.5f).R < 120 ||
+            UiTheme.Mix(System.Drawing.Color.Black, System.Drawing.Color.White, 0.5f).R > 135)
+            Fail("Theme transition blending does not reach its endpoints");
+        if (UiTheme.ForCode("light", true).Battery(4) != System.Drawing.Color.FromArgb(224, 241, 237) ||
+            UiTheme.ForCode("light", true).Battery(3) != System.Drawing.Color.FromArgb(224, 241, 237) ||
+            UiTheme.ForCode("light", true).Battery(2) != System.Drawing.Color.FromArgb(237, 241, 218) ||
+            UiTheme.ForCode("light", true).Battery(1) != System.Drawing.Color.FromArgb(255, 232, 204) ||
+            UiTheme.ForCode("light", true).Battery(0) != System.Drawing.Color.FromArgb(253, 219, 217) ||
+            UiTheme.ForCode("light", true).Battery(-1) != System.Drawing.Color.FromArgb(253, 219, 217))
+            Fail("Light battery colours changed");
+        UiTheme darkTheme = UiTheme.ForCode("dark");
+        if (darkTheme.Battery(4) == darkTheme.Battery(2) || darkTheme.Battery(2) == darkTheme.Battery(1) ||
+            darkTheme.Battery(1) == darkTheme.Battery(0))
+            Fail("Dark battery levels are not distinguishable");
+        if (darkTheme.Text.GetBrightness() <= darkTheme.Window.GetBrightness() ||
+            darkTheme.Text.GetBrightness() <= darkTheme.Surface.GetBrightness() ||
+            darkTheme.Muted.GetBrightness() <= darkTheme.Surface.GetBrightness())
+            Fail("Dark theme text is not lighter than its backgrounds");
+        using (var stockDialog = new System.Windows.Forms.Form()) {
+            System.Drawing.Color before = stockDialog.BackColor;
+            UiTheme.ForCode("light").ApplyToDialog(stockDialog);
+            if (stockDialog.BackColor != before) Fail("The light theme must leave stock dialogs untouched");
+        }
+
         Type installerType = typeof(UiTextCatalog).Assembly.GetType("BetterJoyForCemu.ViGEmBusInstaller");
         if (installerType == null)
             Fail("ViGEmBus installer helper was not included in the application");

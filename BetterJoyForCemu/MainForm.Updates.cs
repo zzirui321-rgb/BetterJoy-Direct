@@ -22,28 +22,23 @@ namespace BetterJoyForCemu {
         private HttpClient updateClient;
         private readonly CancellationTokenSource updateLifetime = new CancellationTokenSource();
 
-        private Panel CreateProjectPanel() {
-            var panel = new Panel { Dock = DockStyle.Right, Width = 300, BackColor = Color.White };
-            panel.Paint += (sender, args) => ControlPaint.DrawBorder(args.Graphics, panel.ClientRectangle,
-                Color.FromArgb(220, 227, 236), ButtonBorderStyle.Solid);
+        private RoundedPanel CreateProjectPanel() {
+            var panel = new RoundedPanel { Dock = DockStyle.Right, Width = 300, Radius = 10 };
             projectIdentity = new Label {
                 AutoSize = true, Location = new Point(12, 8), Font = new Font("Microsoft YaHei UI", 9.5f, FontStyle.Bold)
             };
             projectVersion = new Label {
                 AutoSize = false, Location = new Point(216, 8), Size = new Size(70, 22),
-                TextAlign = ContentAlignment.MiddleCenter, BackColor = Color.FromArgb(234, 240, 247),
-                ForeColor = Color.FromArgb(29, 58, 92), Font = new Font("Segoe UI", 9, FontStyle.Bold)
+                TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 9, FontStyle.Bold)
             };
             projectLink = new LinkLabel {
                 AutoSize = true, Text = "GitHub ↗", Location = new Point(12, 33), Tag = ProjectInfo.RepositoryUrl,
-                Font = new Font("Microsoft YaHei UI", 9), LinkBehavior = LinkBehavior.HoverUnderline,
-                LinkColor = Color.FromArgb(29, 80, 145)
+                Font = new Font("Microsoft YaHei UI", 9), LinkBehavior = LinkBehavior.HoverUnderline
             };
             projectLink.LinkClicked += (sender, args) => OpenProjectPage(ProjectInfo.RepositoryUrl);
             projectVideoLink = new LinkLabel {
                 AutoSize = true, Location = new Point(12, 54), Tag = ProjectInfo.VideoUrl,
-                Font = new Font("Microsoft YaHei UI", 9), LinkBehavior = LinkBehavior.HoverUnderline,
-                LinkColor = Color.FromArgb(29, 80, 145)
+                Font = new Font("Microsoft YaHei UI", 9), LinkBehavior = LinkBehavior.HoverUnderline
             };
             projectVideoLink.LinkClicked += (sender, args) => OpenProjectPage(ProjectInfo.VideoUrl);
             updateButton = new Button { Width = 160, Height = 30, Location = new Point(127, 38) };
@@ -64,12 +59,13 @@ namespace BetterJoyForCemu {
         private void InitializeUpdateChecks(FlowLayoutPanel footer) {
             bool enabled;
             if (!Boolean.TryParse(ConfigurationManager.AppSettings["CheckForUpdates"], out enabled)) enabled = true;
-            checkUpdatesBox = new CheckBox { AutoSize = true, Checked = enabled };
+            checkUpdatesBox = new CheckBox {
+                AutoSize = true, Checked = enabled, CheckAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0, 0, 24, 0)
+            };
             checkUpdatesBox.CheckedChanged += (s, e) => SaveAppSetting("CheckForUpdates", checkUpdatesBox.Checked ? "true" : "false");
             footer.Controls.Add(checkUpdatesBox);
             updateGuideLink = new LinkLabel {
-                AutoSize = true, Margin = new Padding(12, 1, 0, 0), Font = new Font("Microsoft YaHei UI", 9),
-                LinkBehavior = LinkBehavior.HoverUnderline, LinkColor = Color.FromArgb(29, 80, 145)
+                AutoSize = true, Margin = new Padding(0, 1, 0, 0), LinkBehavior = LinkBehavior.HoverUnderline
             };
             updateGuideLink.LinkClicked += (sender, args) => MessageBox.Show(this, uiText["UpdateInstructions"],
                 uiText["UpdateGuide"], MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -98,7 +94,7 @@ namespace BetterJoyForCemu {
                     ? String.Format(uiText["UpdateAvailable"], latestRelease.Version)
                     : updateCheckFailed ? uiText["UpdateRetry"] : uiText["CheckUpdates"];
             updateButton.BackColor = latestRelease != null && latestRelease.CompareToCurrent() > 0
-                ? Color.FromArgb(255, 222, 157) : Color.FromArgb(227, 234, 243);
+                ? UiTheme.Current.UpdateReady : UiTheme.Current.Button;
         }
 
         private async Task CheckUpdatesAsync(bool manual) {

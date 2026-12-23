@@ -7,6 +7,7 @@ namespace BetterJoyForCemu {
 
         public Reassign() {
             InitializeComponent();
+            UiTheme.Current.ApplyToDialog(this);
 
             foreach (int i in Enum.GetValues(typeof(Joycon.Button))) {
                 ToolStripMenuItem temp = new ToolStripMenuItem(Enum.GetName(typeof(Joycon.Button), i));

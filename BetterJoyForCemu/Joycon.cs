@@ -539,25 +539,8 @@ namespace BetterJoyForCemu {
                 return;
             }
             foreach (var v in form.con) {
-                if (v.Tag == this) {
-                    switch (battery) {
-                        case 4:
-                            v.BackColor = System.Drawing.Color.FromArgb(224, 241, 237);
-                            break;
-                        case 3:
-                            v.BackColor = System.Drawing.Color.FromArgb(224, 241, 237);
-                            break;
-                        case 2:
-                            v.BackColor = System.Drawing.Color.FromArgb(237, 241, 218);
-                            break;
-                        case 1:
-                            v.BackColor = System.Drawing.Color.FromArgb(255, 232, 204);
-                            break;
-                        default:
-                            v.BackColor = System.Drawing.Color.FromArgb(253, 219, 217);
-                            break;
-                    }
-                }
+                if (v.Tag == this)
+                    v.BackColor = UiTheme.Current.Battery(battery);
             }
 
             if (battery <= 1) {

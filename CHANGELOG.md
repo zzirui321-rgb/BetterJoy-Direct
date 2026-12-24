@@ -4,6 +4,16 @@
 
 上游基线：Davidobot/BetterJoy `b6715638a3ed1084f8968e8cafebbc6fe2ed0096`。
 
+## [Unreleased]
+
+- 新增深色主题和“主题”按钮（自动 → 浅色 → 深色），设置项为 `UiTheme`。默认 `auto`，跟随 Windows 应用模式并在系统切换时实时更新。深色主题覆盖标题栏、选项卡、下拉框、滚动条以及“其他手柄”“按键映射”窗口；浅色外观与此前完全一致。
+- 界面更柔和：卡片、按钮、状态栏和选项卡使用圆角；按钮有悬停/按下的渐变，切换主题时颜色平滑过渡。窗口大小保持不变。
+- 统一底部选项的排版：三个复选框的方框都在文字左侧并保持相同间距，“更新说明”与它们垂直对齐。
+
+- Added a dark theme and a Theme button (auto → light → dark), stored as `UiTheme`. The default `auto` follows the Windows app mode and updates live when Windows switches. The dark theme covers the title bar, tabs, drop-down, scroll bars and the third-party/button-mapping dialogs; the light appearance is unchanged.
+- Softer visuals: cards, buttons, the status bar and tabs have rounded corners, buttons fade on hover/press, and switching theme cross-fades the colours. The window size is unchanged.
+- Footer options now share one layout: every tick box sits left of its text with equal spacing, and the Update guide link lines up with them.
+
 ## [Direct 0.7.5] - 2026-12-06
 
 - 修复部分 Switch Pro 手柄在校准异常时，虚拟 Xbox 摇杆静置却偏到半程的问题。正常的摇杆和陀螺仪校准继续生效。

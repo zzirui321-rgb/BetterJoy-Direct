@@ -1,10 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using Microsoft.Win32;
 
 namespace BetterJoyForCemu {
     public partial class MainForm {
@@ -16,7 +18,18 @@ namespace BetterJoyForCemu {
         private Button[] locateButtons;
         private Button bluetoothButton;
         private Button xboxTestButton;
+        private FlowLayoutPanel actionsPanel;
+        private readonly Dictionary<Control, int> actionWidths = new Dictionary<Control, int>();
         private Button languageButton;
+        private Button themeButton;
+        private Label subtitleLabel;
+        private RoundedPanel statusPanel;
+        private RoundedPanel projectPanel;
+        private RoundedTable quickOptionsPanel;
+        private RoundedTable[] deviceCards;
+        private Timer themeTimer;
+        private UiTheme themeFrom, themeTo;
+        private DateTime themeStart;
         private CheckBox steamShortcutsBox;
         private Label gyroModeLabel;
         private ComboBox gyroModeBox;
@@ -31,9 +44,11 @@ namespace BetterJoyForCemu {
 
         public static bool PreviewOnly;
         public static string PreviewLanguage;
+        public static string PreviewTheme;
 
         private void BuildModernInterface() {
             uiText = UiTextCatalog.ForCode(PreviewLanguage ?? ConfigurationManager.AppSettings["UiLanguage"]);
+            UiTheme.Current = UiTheme.ForCode(PreviewTheme ?? ConfigurationManager.AppSettings["UiTheme"]);
 
             SuspendLayout();
             AutoSize = false;
@@ -41,8 +56,6 @@ namespace BetterJoyForCemu {
             AutoScaleMode = AutoScaleMode.Dpi;
             DoubleBuffered = true;
             Font = new Font("Microsoft YaHei UI", 10);
-            BackColor = Color.FromArgb(242, 245, 249);
-            ForeColor = Color.FromArgb(27, 38, 57);
             ClientSize = new Size(900, 700);
             MinimumSize = new Size(760, 620);
             FormBorderStyle = FormBorderStyle.Sizable;
@@ -72,19 +85,20 @@ namespace BetterJoyForCemu {
                 AutoSize = true,
                 Location = new Point(0, 0)
             });
-            heading.Controls.Add(new Label {
+            subtitleLabel = new Label {
                 Text = "SWITCH PRO  →  USB / BLUETOOTH  →  XBOX 360",
                 AutoSize = true,
-                ForeColor = Color.FromArgb(89, 105, 128),
                 Location = new Point(2, 57)
-            });
-            heading.Controls.Add(CreateProjectPanel());
+            };
+            heading.Controls.Add(subtitleLabel);
+            projectPanel = CreateProjectPanel();
+            heading.Controls.Add(projectPanel);
             root.Controls.Add(heading, 0, 0);
 
-            var status = new Panel {
+            var status = statusPanel = new RoundedPanel {
                 Dock = DockStyle.Fill,
-                BackColor = Color.FromArgb(224, 241, 237),
-                Padding = new Padding(18)
+                Padding = new Padding(18),
+                Radius = 12
             };
             connectionStatus = new Label {
                 AutoSize = true,
@@ -104,13 +118,14 @@ namespace BetterJoyForCemu {
             slotButtons = new[] { con1, con2, con3, con4 };
             locateButtons = new[] { loc1, loc2, loc3, loc4 };
             playerLabels = new Label[4];
+            deviceCards = new RoundedTable[4];
             for (int i = 0; i < 4; i++) {
                 devices.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
-                var card = new TableLayoutPanel {
+                var card = deviceCards[i] = new RoundedTable {
                     Dock = DockStyle.Fill,
-                    BackColor = Color.White,
                     Margin = new Padding(0, 0, i == 3 ? 0 : 12, 0),
-                    RowCount = 3
+                    RowCount = 3,
+                    Radius = 12
                 };
                 card.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
                 card.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -118,7 +133,7 @@ namespace BetterJoyForCemu {
                 playerLabels[i] = new Label {
                     Dock = DockStyle.Fill,
                     TextAlign = ContentAlignment.MiddleCenter,
-                    ForeColor = Color.FromArgb(89, 105, 128)
+                    BackColor = Color.Transparent // lets the rounded card corners show through
                 };
                 card.Controls.Add(playerLabels[i], 0, 0);
 
@@ -129,7 +144,6 @@ namespace BetterJoyForCemu {
                 slotButtons[i].Font = new Font("Microsoft YaHei UI", 11);
                 slotButtons[i].FlatStyle = FlatStyle.Flat;
                 slotButtons[i].FlatAppearance.BorderSize = 0;
-                slotButtons[i].BackColor = Color.White;
                 card.Controls.Add(slotButtons[i], 0, 1);
 
                 locateButtons[i].Dock = DockStyle.Fill;
@@ -140,7 +154,8 @@ namespace BetterJoyForCemu {
             }
             root.Controls.Add(devices, 0, 2);
 
-            var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = true };
+            var actions = actionsPanel = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = true };
+            actions.SizeChanged += (s, e) => FitActionRow();
             bluetoothButton = new Button { Width = 147, Height = 35 };
             bluetoothButton.Click += (s, e) => Process.Start(new ProcessStartInfo("ms-settings:bluetooth") { UseShellExecute = true });
             xboxTestButton = new Button { Width = 138, Height = 35 };
@@ -149,19 +164,21 @@ namespace BetterJoyForCemu {
             AutoCalibrate.Size = new Size(128, 35);
             languageButton = new Button { Width = 96, Height = 35 };
             languageButton.Click += (s, e) => ToggleLanguage();
-            foreach (var button in new[] { bluetoothButton, xboxTestButton, btn_open3rdP, AutoCalibrate, languageButton }) {
+            themeButton = new Button { Width = 140, Height = 35 };
+            themeButton.Click += (s, e) => CycleTheme();
+            foreach (var button in new[] { bluetoothButton, xboxTestButton, btn_open3rdP, AutoCalibrate, languageButton, themeButton }) {
                 StyleButton(button);
                 actions.Controls.Add(button);
             }
             AutoCalibrate.Visible = allowCalibration;
             root.Controls.Add(actions, 0, 3);
 
-            var quickOptions = new TableLayoutPanel {
+            var quickOptions = quickOptionsPanel = new RoundedTable {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
                 RowCount = 2,
-                BackColor = Color.White,
-                Padding = new Padding(11, 7, 11, 4)
+                Padding = new Padding(11, 7, 11, 4),
+                Radius = 12
             };
             quickOptions.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
             quickOptions.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
@@ -169,7 +186,7 @@ namespace BetterJoyForCemu {
             var layoutOptions = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, Margin = new Padding(0) };
             steamShortcutsBox = new CheckBox { AutoSize = true, Checked = RuntimeOptions.SteamShortcutsEnabled, Margin = new Padding(0, 2, 22, 0) };
             gyroModeLabel = new Label { AutoSize = true, Margin = new Padding(0, 4, 8, 0) };
-            gyroModeBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 185, Margin = new Padding(0) };
+            gyroModeBox = new ThemedComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 185, Margin = new Padding(0) };
             primaryOptions.Controls.Add(steamShortcutsBox);
             primaryOptions.Controls.Add(gyroModeLabel);
             primaryOptions.Controls.Add(gyroModeBox);
@@ -205,22 +222,20 @@ namespace BetterJoyForCemu {
                 RefreshConnectionStatus();
             };
 
-            var tabs = new TabControl { Dock = DockStyle.Fill };
-            guideTab = new TabPage { BackColor = Color.White, Padding = new Padding(16) };
+            var tabs = new ThemedTabControl { Dock = DockStyle.Fill };
+            guideTab = new TabPage { Padding = new Padding(16) };
             guideText = new Label { Dock = DockStyle.Fill };
             guideTab.Controls.Add(guideText);
             tabs.TabPages.Add(guideTab);
 
-            logTab = new TabPage { Padding = new Padding(8), BackColor = Color.White };
+            logTab = new TabPage { Padding = new Padding(8) };
             console.Dock = DockStyle.Fill;
             console.Font = new Font("Consolas", 10);
-            console.BackColor = Color.FromArgb(24, 34, 49);
-            console.ForeColor = Color.FromArgb(206, 224, 237);
             console.BorderStyle = BorderStyle.None;
             logTab.Controls.Add(console);
             tabs.TabPages.Add(logTab);
 
-            advancedTab = new TabPage { Padding = new Padding(8), BackColor = Color.White };
+            advancedTab = new TabPage { Padding = new Padding(8) };
             settingsTable.Dock = DockStyle.Top;
             settingsTable.AutoSize = true;
             settingsTable.ColumnStyles.Clear();
@@ -236,27 +251,38 @@ namespace BetterJoyForCemu {
             tabs.TabPages.Add(advancedTab);
             root.Controls.Add(tabs, 0, 5);
 
-            var footer = new FlowLayoutPanel { Dock = DockStyle.Fill };
-            passiveScanBox.AutoSize = true;
-            startInTrayBox.AutoSize = true;
+            var footer = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
+            // The designer mirrors these two boxes (RightToLeft), which put the tick box after the text.
+            // Every footer option uses the same layout instead: tick box first, then the text.
+            foreach (var box in new[] { passiveScanBox, startInTrayBox }) {
+                box.RightToLeft = RightToLeft.No;
+                box.CheckAlign = ContentAlignment.MiddleLeft;
+                box.AutoSize = true;
+                box.Margin = new Padding(0, 0, 24, 0);
+            }
             footer.Controls.Add(passiveScanBox);
             footer.Controls.Add(startInTrayBox);
             InitializeUpdateChecks(footer);
             root.Controls.Add(footer, 0, 6);
 
             ApplyLanguage();
+            ApplyTheme();
             statusTimer = new Timer { Interval = 800 };
             statusTimer.Tick += (s, e) => RefreshConnectionStatus();
             statusTimer.Start();
             FormClosed += (s, e) => statusTimer.Dispose();
+            SystemEvents.UserPreferenceChanged += OnSystemPreferenceChanged;
+            FormClosed += (s, e) => SystemEvents.UserPreferenceChanged -= OnSystemPreferenceChanged;
             ResumeLayout(true);
         }
 
+        protected override void OnHandleCreated(EventArgs e) {
+            base.OnHandleCreated(e);
+            UiTheme.ApplyTitleBar(this, UiTheme.Current.IsDark);
+        }
+
         private static void StyleButton(Button button) {
-            button.FlatStyle = FlatStyle.Flat;
-            button.FlatAppearance.BorderSize = 0;
-            button.BackColor = Color.FromArgb(227, 234, 243);
-            button.ForeColor = Color.FromArgb(29, 58, 92);
+            UiTheme.Current.StyleButton(button);
             button.Font = new Font("Microsoft YaHei UI", 10);
             button.Cursor = Cursors.Hand;
         }
@@ -281,6 +307,8 @@ namespace BetterJoyForCemu {
             btn_open3rdP.Text = uiText["ThirdParty"];
             AutoCalibrate.Text = uiText["Calibrate"];
             languageButton.Text = uiText["LanguageButton"];
+            RefreshThemeButton();
+            FitActionRow();
             guideTab.Text = uiText["GuideTab"];
             logTab.Text = uiText["LogTab"];
             advancedTab.Text = uiText["AdvancedTab"];
@@ -300,6 +328,145 @@ namespace BetterJoyForCemu {
 
         private void SaveLanguagePreference() {
             SaveAppSetting("UiLanguage", uiText.Code);
+        }
+
+        private void CycleTheme() {
+            TransitionToTheme(UiTheme.Current.Next());
+            RefreshThemeButton();
+            SaveAppSetting("UiTheme", themeTo != null ? themeTo.Mode : UiTheme.Current.Mode);
+        }
+
+        // Keeps the action buttons on one row. When the labels get wider than the window (a long
+        // translation or the theme button), the buttons give up some width, never below their text,
+        // instead of wrapping out of view; they get their own width back when there is room again.
+        private void FitActionRow() {
+            if (actionsPanel == null) return;
+            var buttons = new List<Button>();
+            int total = 0;
+            foreach (Control control in actionsPanel.Controls) {
+                if (control == AutoCalibrate && !allowCalibration) continue;
+                int preferred;
+                if (!actionWidths.TryGetValue(control, out preferred)) {
+                    preferred = control.Width;
+                    actionWidths[control] = preferred;
+                }
+                control.Width = preferred;
+                total += preferred + control.Margin.Horizontal;
+                var button = control as Button;
+                if (button != null) buttons.Add(button);
+            }
+            int excess = total - (actionsPanel.ClientSize.Width - 6);
+            for (int pass = 0; pass < 4 && excess > 0 && buttons.Count > 0; pass++) {
+                int share = Math.Max(1, excess / buttons.Count);
+                foreach (Button button in buttons) {
+                    int floor = TextRenderer.MeasureText(button.Text, button.Font).Width + 8;
+                    int cut = Math.Min(share, Math.Max(0, button.Width - floor));
+                    button.Width -= cut;
+                    excess -= cut;
+                }
+            }
+        }
+
+        private void RefreshThemeButton() {
+            themeButton.Text = UiTheme.ButtonLabel(UiTheme.Current.Mode, uiText.Code);
+        }
+
+        // An automatic theme follows Windows when the user switches between light and dark apps.
+        private void OnSystemPreferenceChanged(object sender, UserPreferenceChangedEventArgs e) {
+            if (e.Category != UserPreferenceCategory.General || IsDisposed || Disposing) return;
+            if (UiTheme.Current.Mode != UiTheme.AutoMode) return;
+            if (InvokeRequired) { BeginInvoke(new Action(ApplySystemTheme)); return; }
+            ApplySystemTheme();
+        }
+
+        private void ApplySystemTheme() {
+            if (IsDisposed || Disposing) return;
+            UiTheme refreshed = UiTheme.Current.Refresh();
+            if (refreshed.IsDark == UiTheme.Current.IsDark) return;
+            TransitionToTheme(refreshed);
+        }
+
+        // Fades the palette from the current theme to the target one over a short moment.
+        private void TransitionToTheme(UiTheme target) {
+            if (themeTimer != null) themeTimer.Stop();
+            if (!IsHandleCreated || !Visible || WindowState == FormWindowState.Minimized) {
+                UiTheme.Current = target;
+                themeTo = null;
+                ApplyTheme();
+                return;
+            }
+            themeFrom = UiTheme.Current;
+            themeTo = target;
+            // The structural switch (title bar, drop-down painting) happens once, up front, and can
+            // take a moment, so the fade only starts counting after it is done.
+            UiTheme.Current = UiTheme.Blend(themeFrom, themeTo, 0f);
+            ApplyTheme();
+            themeStart = DateTime.UtcNow;
+            if (themeTimer == null) {
+                themeTimer = new Timer { Interval = 15 };
+                themeTimer.Tick += (s, e) => ThemeStep();
+                FormClosed += (s, e) => themeTimer.Dispose();
+            }
+            themeTimer.Start();
+        }
+
+        private void ThemeStep() {
+            double elapsed = (DateTime.UtcNow - themeStart).TotalMilliseconds / 180.0;
+            if (elapsed >= 1.0) {
+                themeTimer.Stop();
+                UiTheme.Current = themeTo;
+                themeTo = null;
+                ApplyTheme();
+                return;
+            }
+            float eased = (float)(1.0 - Math.Pow(1.0 - elapsed, 3));
+            UiTheme.Current = UiTheme.Blend(themeFrom, themeTo, eased);
+            ApplyTheme(true);
+        }
+
+        private void ApplyTheme() {
+            ApplyTheme(false);
+        }
+
+        private void ApplyTheme(bool colorsOnly) {
+            UiTheme t = UiTheme.Current;
+            SuspendLayout();
+            BackColor = t.Window;
+            ForeColor = t.Text;
+            t.Apply(this, colorsOnly);
+
+            subtitleLabel.ForeColor = t.Muted;
+            statusPanel.BackColor = t.StatusOk;
+            foreach (var card in deviceCards) { card.BackColor = t.Surface; card.BorderColor = t.Border; }
+            foreach (var label in playerLabels) label.ForeColor = t.Muted;
+            quickOptionsPanel.BackColor = t.Surface;
+            quickOptionsPanel.BorderColor = t.Border;
+            projectPanel.BackColor = t.Surface;
+            projectPanel.BorderColor = t.Border;
+            projectVersion.BackColor = t.Badge;
+            projectVersion.ForeColor = t.ButtonText;
+            guideTab.BackColor = t.Surface;
+            logTab.BackColor = t.Surface;
+            advancedTab.BackColor = t.Surface;
+            console.BackColor = t.Console;
+            console.ForeColor = t.ConsoleText;
+            RefreshSlotColors();
+            RefreshProjectInfo();
+
+            if (!colorsOnly) UiTheme.ApplyTitleBar(this, t.IsDark);
+            ResumeLayout(true);
+            Invalidate(true);
+        }
+
+        // Connected slots are tinted by battery level; empty slots show the card behind them.
+        private void RefreshSlotColors() {
+            foreach (Button slot in slotButtons) {
+                var joycon = slot.Tag as Joycon;
+                slot.ForeColor = UiTheme.Current.Text;
+                ButtonSkin.SetRadius(slot, 10);
+                slot.BackColor = slot.Enabled && joycon != null
+                    ? UiTheme.Current.Battery(joycon.battery) : Color.Transparent;
+            }
         }
 
         private bool SaveAppSetting(string key, string value) {

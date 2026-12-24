@@ -489,6 +489,7 @@ namespace BetterJoyForCemu {
             if (args.Length >= 2 && args[0] == "--render-preview") {
                 MainForm.PreviewOnly = true;
                 MainForm.PreviewLanguage = args.Length >= 3 ? args[2] : null;
+                MainForm.PreviewTheme = args.Length >= 4 ? args[3] : null;
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 using (var preview = new MainForm()) {

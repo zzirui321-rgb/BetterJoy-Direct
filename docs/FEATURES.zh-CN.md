@@ -105,6 +105,7 @@ Valve 官方资料：[Steam Input 支持的设备](https://partner.steamgames.co
 ## 界面与定位震动
 
 - `English / 中文` 按钮即时切换主界面、状态、指南和托盘文字，并保存 `UiLanguage`。
+- “主题”按钮按 自动 → 浅色 → 深色 循环切换并保存 `UiTheme`。自动模式跟随 Windows 的“应用模式”，系统切换深浅色时实时更新；深色主题同时覆盖标题栏、滚动条、下拉框以及“其他手柄”“按键映射”窗口。系统消息框仍使用 Windows 默认样式。
 - 默认客户区为 `900×700`，各内部区域按原 `980×820` 界面的视觉比例缩放，可缩放到约 `760×620`；窄窗口下操作按钮可自动换行。
 - 从托盘恢复时先准备正常窗口状态，再显示并激活；双缓冲减少恢复时的空白帧。
 - 四个设备卡片显示连接状态，提供蓝牙设置和 Windows Xbox 输入测试入口。
@@ -117,6 +118,7 @@ Valve 官方资料：[Steam Input 支持的设备](https://partner.steamgames.co
 | 配置键 | 默认值 | 作用 |
 |---|---:|---|
 | `UiLanguage` | `zh-CN` | 主界面语言，支持 `zh-CN` / `en-US` |
+| `UiTheme` | `auto` | 界面主题：`auto` 跟随 Windows 应用模式，或固定为 `light` / `dark`；主题按钮会保存显式选择 |
 | `CheckForUpdates` | `true` | 正常启动时异步检查一次 GitHub 正式 Release；底部可即时切换并保存 |
 | `EnableSteamShortcuts` | `true` | Capture→F12、Home→Shift+Tab |
 | `GyroToJoyOrMouse` | `none` | `none` / `joy_left` / `joy_right` / `mouse` |

@@ -97,6 +97,7 @@ namespace BetterJoyForCemu {
                 : latestRelease != null && latestRelease.CompareToCurrent() > 0
                     ? String.Format(uiText["UpdateAvailable"], latestRelease.Version)
                     : updateCheckFailed ? uiText["UpdateRetry"] : uiText["CheckUpdates"];
+            FitFont(updateButton, 9, 7);
             updateButton.BackColor = latestRelease != null && latestRelease.CompareToCurrent() > 0
                 ? Color.FromArgb(255, 222, 157) : Color.FromArgb(227, 234, 243);
         }

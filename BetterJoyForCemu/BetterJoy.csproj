@@ -278,6 +278,17 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Include="Strings\de_DE.resx" />
+    <EmbeddedResource Include="Strings\en_US.resx" />
+    <EmbeddedResource Include="Strings\es_ES.resx" />
+    <EmbeddedResource Include="Strings\fr_FR.resx" />
+    <EmbeddedResource Include="Strings\it_IT.resx" />
+    <EmbeddedResource Include="Strings\ja_JP.resx" />
+    <EmbeddedResource Include="Strings\ko_KR.resx" />
+    <EmbeddedResource Include="Strings\pt_BR.resx" />
+    <EmbeddedResource Include="Strings\ru_RU.resx" />
+    <EmbeddedResource Include="Strings\zh_CN.resx" />
+    <EmbeddedResource Include="Strings\zh_TW.resx" />
     <EmbeddedResource Include="Reassign.resx">
       <DependentUpon>Reassign.cs</DependentUpon>
     </EmbeddedResource>

@@ -1,0 +1,272 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">text/microsoft-resx</resheader>
+  <resheader name="version">2.0</resheader>
+  <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+  <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ProjectIdentity" xml:space="preserve">
+    <value>제작자  Bilibili: {0}</value>
+  </data>
+  <data name="VideoLink" xml:space="preserve">
+    <value>Bilibili 영상 ↗</value>
+  </data>
+  <data name="UpdateGuide" xml:space="preserve">
+    <value>업데이트 안내</value>
+  </data>
+  <data name="CheckUpdatesAtStartup" xml:space="preserve">
+    <value>시작할 때 업데이트 확인</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>업데이트 확인</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>확인 중…</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>업데이트: {0}</value>
+  </data>
+  <data name="UpdateRetry" xml:space="preserve">
+    <value>업데이트 확인 다시 시도</value>
+  </data>
+  <data name="UpdateTrayHint" xml:space="preserve">
+    <value>주 창을 열어 업데이트 단계를 확인하세요</value>
+  </data>
+  <data name="UpdateCurrent" xml:space="preserve">
+    <value>현재 버전: {0}
+GitHub 안정 버전: {1}
+최신 안정 버전입니다.</value>
+  </data>
+  <data name="UpdateLocalNewer" xml:space="preserve">
+    <value>현재 버전: {0}
+GitHub 안정 버전: {1}
+로컬 빌드가 안정 버전보다 최신이므로 다운그레이드할 필요가 없습니다.</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>네트워크 문제, 요청 제한 또는 잘못된 릴리스 정보로 GitHub를 확인하지 못했습니다. 컨트롤러는 계속 사용할 수 있습니다. 나중에 다시 시도하거나 GitHub에서 릴리스를 확인하세요.</value>
+  </data>
+  <data name="UpdateVersions" xml:space="preserve">
+    <value>현재 버전: {0}
+새 안정 버전: {1}</value>
+  </data>
+  <data name="UpdateInstructions" xml:space="preserve">
+    <value>1. BetterJoy-Direct-win-x64.zip을 다운로드하고 릴리스 노트를 읽습니다.
+2. 트레이 인스턴스를 포함해 기존 앱을 완전히 종료합니다.
+3. 압축 파일의 BetterJoy-Direct 폴더 안 내용을 모두 기존 앱 폴더에 풀고 같은 이름의 파일을 덮어씁니다.
+4. 업데이트된 앱을 실행합니다. 기존 ViGEmBus는 보통 다시 설치할 필요가 없으며, 릴리스 노트를 따르세요.
+
+덮어쓰면 BetterJoyForCemu.exe.config가 교체되므로 언어, 레이아웃, 고급 옵션이 초기화될 수 있습니다. 별도의 설정 파일은 덮어쓰지 않습니다.
+백업이나 새 폴더 사용은 선택 사항입니다. 설정을 유지하려면 먼저 .config를 백업한 뒤 필요한 설정을 개별적으로 복원하세요. 새 .config를 예전 파일로 통째로 덮어쓰지 마세요.</value>
+  </data>
+  <data name="UpdateAssetMissing" xml:space="preserve">
+    <value>이 릴리스에는 예상되는 Windows x64 휴대용 압축 파일이 아직 없습니다. 나중에 릴리스 페이지를 다시 확인하세요. 소스 코드 압축 파일은 실행 가능한 빌드가 아닙니다.</value>
+  </data>
+  <data name="UpdateOpenPrompt" xml:space="preserve">
+    <value>이 버전의 GitHub 릴리스 페이지를 열까요?</value>
+  </data>
+  <data name="OpenPageFailed" xml:space="preserve">
+    <value>브라우저를 열 수 없습니다. 다음 주소를 복사하세요:</value>
+  </data>
+  <data name="WindowTitle" xml:space="preserve">
+    <value>BetterJoy Direct · Switch → Xbox</value>
+  </data>
+  <data name="WaitingInitial" xml:space="preserve">
+    <value>컨트롤러를 기다리는 중</value>
+  </data>
+  <data name="DriverChecking" xml:space="preserve">
+    <value>Xbox 가상 컨트롤러 드라이버 확인 중…</value>
+  </data>
+  <data name="Player" xml:space="preserve">
+    <value>플레이어 {0}</value>
+  </data>
+  <data name="Disconnected" xml:space="preserve">
+    <value>연결 안 됨</value>
+  </data>
+  <data name="Locate" xml:space="preserve">
+    <value>위치 확인</value>
+  </data>
+  <data name="ConnectBluetooth" xml:space="preserve">
+    <value>블루투스 연결</value>
+  </data>
+  <data name="TestXbox" xml:space="preserve">
+    <value>Xbox 입력 테스트</value>
+  </data>
+  <data name="ThirdParty" xml:space="preserve">
+    <value>기타 컨트롤러</value>
+  </data>
+  <data name="Calibrate" xml:space="preserve">
+    <value>자이로 보정</value>
+  </data>
+  <data name="GuideTab" xml:space="preserve">
+    <value>직접 연결</value>
+  </data>
+  <data name="LogTab" xml:space="preserve">
+    <value>연결 로그</value>
+  </data>
+  <data name="AdvancedTab" xml:space="preserve">
+    <value>고급</value>
+  </data>
+  <data name="GuideBody" xml:space="preserve">
+    <value>01  처음 실행할 때 ViGEmBus가 없으면 설치 안내와 Windows UAC를 승인하세요. 설치는 절대 몰래 진행되지 않습니다.&#13;
+02  이전 BetterJoy를 종료하세요. USB로 연결하거나 위쪽 동기화 버튼을 길게 눌러 Windows에서 페어링합니다.&#13;
+03  다시 연결한 뒤 모든 버튼에서 손을 떼고 입력이 안정될 때까지 기다린 다음 “Xbox 입력 테스트”를 여세요.&#13;
+04  Steam 단축키가 켜져 있으면 Capture는 F12, Home은 Shift+Tab을 보냅니다. 자이로는 스틱이나 마우스로 사용할 수 있습니다.</value>
+  </data>
+  <data name="SaveRestart" xml:space="preserve">
+    <value>저장 후 다시 시작</value>
+  </data>
+  <data name="AutoReconnect" xml:space="preserve">
+    <value>자동 재연결</value>
+  </data>
+  <data name="StartInTray" xml:space="preserve">
+    <value>최소화 상태로 시작</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>종료</value>
+  </data>
+  <data name="TrayHint" xml:space="preserve">
+    <value>트레이 아이콘을 두 번 클릭하면 BetterJoy Direct가 복원됩니다.</value>
+  </data>
+  <data name="WaitingStatus" xml:space="preserve">
+    <value>컨트롤러를 기다리는 중 · USB 또는 블루투스</value>
+  </data>
+  <data name="ConnectedStatus" xml:space="preserve">
+    <value>컨트롤러 {0}개 연결됨 · 사용 전에 깨우기 버튼에서 손을 떼세요</value>
+  </data>
+  <data name="DriverUnavailable" xml:space="preserve">
+    <value>Xbox 드라이버를 사용할 수 없음 · ViGEmBus를 설치하고 다시 시작하세요</value>
+  </data>
+  <data name="DriverReady" xml:space="preserve">
+    <value>Xbox 드라이버 준비됨 · 표준 컨트롤러 입력 사용 중 · Steam 단축키 켜짐</value>
+  </data>
+  <data name="DriverReadyNoShortcuts" xml:space="preserve">
+    <value>Xbox 드라이버 준비됨 · 표준 컨트롤러 입력 사용 중 · Steam 단축키 꺼짐</value>
+  </data>
+  <data name="SettingSaveError" xml:space="preserve">
+    <value>설정을 저장하지 못했습니다. 이번 실행 동안에는 현재 선택이 유지됩니다.</value>
+  </data>
+  <data name="SteamShortcutsToggle" xml:space="preserve">
+    <value>Steam 단축키 (F12 / Shift+Tab)</value>
+  </data>
+  <data name="GyroModeLabel" xml:space="preserve">
+    <value>자이로:</value>
+  </data>
+  <data name="ButtonLayoutXbox" xml:space="preserve">
+    <value>배치: Xbox (위치 기준)</value>
+  </data>
+  <data name="ButtonLayoutNintendo" xml:space="preserve">
+    <value>배치: Nintendo (글자 기준)</value>
+  </data>
+  <data name="ButtonLayoutCustom" xml:space="preserve">
+    <value>배치: 사용자 지정</value>
+  </data>
+  <data name="ButtonLayoutHintXbox" xml:space="preserve">
+    <value>A ↔ B, X ↔ Y · 클릭하여 전환</value>
+  </data>
+  <data name="ButtonLayoutHintNintendo" xml:space="preserve">
+    <value>A → A, B → B, X → X, Y → Y</value>
+  </data>
+  <data name="ButtonLayoutHintCustom" xml:space="preserve">
+    <value>고급 설정의 SwapAB / SwapXY 사용</value>
+  </data>
+  <data name="GyroOff" xml:space="preserve">
+    <value>끄기</value>
+  </data>
+  <data name="GyroLeftStick" xml:space="preserve">
+    <value>왼쪽 스틱에 매핑</value>
+  </data>
+  <data name="GyroRightStick" xml:space="preserve">
+    <value>오른쪽 스틱에 매핑 (권장)</value>
+  </data>
+  <data name="GyroMouse" xml:space="preserve">
+    <value>마우스에 매핑</value>
+  </data>
+  <data name="DriverInstallTitle" xml:space="preserve">
+    <value>Xbox 가상 컨트롤러 드라이버 설치</value>
+  </data>
+  <data name="DriverInstallPrompt" xml:space="preserve">
+    <value>BetterJoy Direct가 가상 Xbox 컨트롤러를 만들려면 ViGEmBus가 필요합니다.&#13;
+&#13;
+전체 릴리스에는 Nefarius가 서명한 ViGEmBus 1.17.333.0이 포함되어 있습니다. 이 프로젝트는 종료되었습니다. 지금 설치 프로그램을 시작할까요?&#13;
+&#13;
+Windows가 관리자 승인을 요청합니다. 드라이버는 몰래 설치되지 않습니다.</value>
+  </data>
+  <data name="DriverInstallerMissing" xml:space="preserve">
+    <value>포함된 드라이버 설치 프로그램을 찾을 수 없습니다:&#13;
+{0}&#13;
+&#13;
+BetterJoy Direct를 다시 다운로드하고 압축 파일 전체를 풀어 주세요.</value>
+  </data>
+  <data name="DriverInstallFailed" xml:space="preserve">
+    <value>ViGEmBus 설치 프로그램이 정상적으로 끝나지 않았습니다(종료 코드: {0}). Drivers 폴더를 열어 설치 프로그램을 직접 실행하세요.</value>
+  </data>
+  <data name="DriverRestartRequired" xml:space="preserve">
+    <value>ViGEmBus 설치는 끝났지만 Windows를 다시 시작해야 합니다. Windows를 다시 시작한 뒤 BetterJoy Direct를 다시 실행하세요.</value>
+  </data>
+  <data name="DriverInstallRetryFailed" xml:space="preserve">
+    <value>설치 프로그램은 끝났지만 ViGEmBus를 아직 사용할 수 없습니다. BetterJoy Direct를 다시 시작하고, 그래도 안 되면 Windows를 다시 시작하세요.</value>
+  </data>
+  <data name="LanguageAuto" xml:space="preserve">
+    <value>자동(시스템)</value>
+  </data>
+  <data name="LanguageName" xml:space="preserve">
+    <value>한국어</value>
+  </data>
+</root>

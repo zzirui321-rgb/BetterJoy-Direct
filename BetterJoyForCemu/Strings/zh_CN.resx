@@ -1,0 +1,272 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">text/microsoft-resx</resheader>
+  <resheader name="version">2.0</resheader>
+  <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+  <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ProjectIdentity" xml:space="preserve">
+    <value>作者  B站：{0}</value>
+  </data>
+  <data name="VideoLink" xml:space="preserve">
+    <value>B站视频 ↗</value>
+  </data>
+  <data name="UpdateGuide" xml:space="preserve">
+    <value>更新说明</value>
+  </data>
+  <data name="CheckUpdatesAtStartup" xml:space="preserve">
+    <value>启动时检查更新</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>检查更新</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>正在检查…</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>有更新：{0}</value>
+  </data>
+  <data name="UpdateRetry" xml:space="preserve">
+    <value>重试检查更新</value>
+  </data>
+  <data name="UpdateTrayHint" xml:space="preserve">
+    <value>打开主界面查看更新步骤</value>
+  </data>
+  <data name="UpdateCurrent" xml:space="preserve">
+    <value>当前版本：{0}
+GitHub 正式版：{1}
+已是当前正式版。</value>
+  </data>
+  <data name="UpdateLocalNewer" xml:space="preserve">
+    <value>当前版本：{0}
+GitHub 正式版：{1}
+本地版本比当前正式版更新，无需降级。</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>暂时无法检查 GitHub 更新，可能是网络、请求限额或发布信息异常。手柄可继续使用，请稍后重试，也可点击 GitHub 查看 Releases。</value>
+  </data>
+  <data name="UpdateVersions" xml:space="preserve">
+    <value>当前版本：{0}
+发现正式版：{1}</value>
+  </data>
+  <data name="UpdateInstructions" xml:space="preserve">
+    <value>1. 下载 BetterJoy-Direct-win-x64.zip，并阅读发布说明。
+2. 完全退出旧版，包括托盘实例。
+3. 将压缩包内 BetterJoy-Direct 文件夹中的全部内容解压到原程序目录，替换同名文件。
+4. 运行新版。已有 ViGEmBus 通常无需重装，请以发布说明为准。
+
+覆盖更新会替换 BetterJoyForCemu.exe.config，语言、布局和高级选项可能恢复默认；独立 settings 文件不会被发布包覆盖。
+备份或解压到新文件夹是可选方案。希望保留偏好时，可先备份 .config，再在新版恢复对应设置；不要用旧 .config 整体覆盖新版。</value>
+  </data>
+  <data name="UpdateAssetMissing" xml:space="preserve">
+    <value>此正式版尚未提供预期的 Windows x64 便携包，请稍后到发布页面确认；不要把源码包当作可运行程序。</value>
+  </data>
+  <data name="UpdateOpenPrompt" xml:space="preserve">
+    <value>是否打开此版本的 GitHub 发布页面？</value>
+  </data>
+  <data name="OpenPageFailed" xml:space="preserve">
+    <value>无法自动打开浏览器，请复制以下地址：</value>
+  </data>
+  <data name="WindowTitle" xml:space="preserve">
+    <value>BetterJoy Direct · Switch → Xbox</value>
+  </data>
+  <data name="WaitingInitial" xml:space="preserve">
+    <value>等待连接手柄</value>
+  </data>
+  <data name="DriverChecking" xml:space="preserve">
+    <value>正在检查 Xbox 虚拟手柄驱动…</value>
+  </data>
+  <data name="Player" xml:space="preserve">
+    <value>玩家 {0}</value>
+  </data>
+  <data name="Disconnected" xml:space="preserve">
+    <value>未连接</value>
+  </data>
+  <data name="Locate" xml:space="preserve">
+    <value>轻震定位</value>
+  </data>
+  <data name="ConnectBluetooth" xml:space="preserve">
+    <value>连接蓝牙手柄</value>
+  </data>
+  <data name="TestXbox" xml:space="preserve">
+    <value>测试 Xbox 输入</value>
+  </data>
+  <data name="ThirdParty" xml:space="preserve">
+    <value>第三方手柄</value>
+  </data>
+  <data name="Calibrate" xml:space="preserve">
+    <value>陀螺仪校准</value>
+  </data>
+  <data name="GuideTab" xml:space="preserve">
+    <value>直连指南</value>
+  </data>
+  <data name="LogTab" xml:space="preserve">
+    <value>连接日志</value>
+  </data>
+  <data name="AdvancedTab" xml:space="preserve">
+    <value>高级设置</value>
+  </data>
+  <data name="GuideBody" xml:space="preserve">
+    <value>01  首次启动若缺少 ViGEmBus，请确认安装提示并通过 Windows UAC；安装过程不会静默执行。&#13;
+02  退出旧版 BetterJoy。USB 插入即连；蓝牙请长按顶部同步键后在 Windows 配对。&#13;
+03  重连后松开所有按键，等待输入稳定，再打开“测试 Xbox 输入”检查。&#13;
+04  Steam 快捷键开启时，Capture 发送 F12，Home 发送 Shift+Tab；陀螺仪可直接映射摇杆或鼠标。</value>
+  </data>
+  <data name="SaveRestart" xml:space="preserve">
+    <value>保存并重启</value>
+  </data>
+  <data name="AutoReconnect" xml:space="preserve">
+    <value>自动重连</value>
+  </data>
+  <data name="StartInTray" xml:space="preserve">
+    <value>启动时最小化</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="TrayHint" xml:space="preserve">
+    <value>双击托盘图标恢复 BetterJoy Direct。</value>
+  </data>
+  <data name="WaitingStatus" xml:space="preserve">
+    <value>等待连接手柄 · USB 或蓝牙</value>
+  </data>
+  <data name="ConnectedStatus" xml:space="preserve">
+    <value>已连接 {0} 个手柄 · 松开唤醒按键后开始使用</value>
+  </data>
+  <data name="DriverUnavailable" xml:space="preserve">
+    <value>Xbox 驱动不可用 · 请安装 ViGEmBus 后重启</value>
+  </data>
+  <data name="DriverReady" xml:space="preserve">
+    <value>Xbox 驱动已就绪 · 标准手柄输入正常 · Steam 快捷键已开启</value>
+  </data>
+  <data name="DriverReadyNoShortcuts" xml:space="preserve">
+    <value>Xbox 驱动已就绪 · 标准手柄输入正常 · Steam 快捷键已关闭</value>
+  </data>
+  <data name="SettingSaveError" xml:space="preserve">
+    <value>无法保存设置；本次运行仍会使用当前选择。</value>
+  </data>
+  <data name="SteamShortcutsToggle" xml:space="preserve">
+    <value>Steam 快捷键（F12 / Shift+Tab）</value>
+  </data>
+  <data name="GyroModeLabel" xml:space="preserve">
+    <value>陀螺仪：</value>
+  </data>
+  <data name="ButtonLayoutXbox" xml:space="preserve">
+    <value>布局：Xbox（按位置）</value>
+  </data>
+  <data name="ButtonLayoutNintendo" xml:space="preserve">
+    <value>布局：Nintendo（按字母）</value>
+  </data>
+  <data name="ButtonLayoutCustom" xml:space="preserve">
+    <value>布局：自定义</value>
+  </data>
+  <data name="ButtonLayoutHintXbox" xml:space="preserve">
+    <value>A ↔ B，X ↔ Y · 点击切换</value>
+  </data>
+  <data name="ButtonLayoutHintNintendo" xml:space="preserve">
+    <value>A → A，B → B，X → X，Y → Y</value>
+  </data>
+  <data name="ButtonLayoutHintCustom" xml:space="preserve">
+    <value>沿用高级设置的 SwapAB / SwapXY</value>
+  </data>
+  <data name="GyroOff" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="GyroLeftStick" xml:space="preserve">
+    <value>映射左摇杆</value>
+  </data>
+  <data name="GyroRightStick" xml:space="preserve">
+    <value>映射右摇杆（推荐）</value>
+  </data>
+  <data name="GyroMouse" xml:space="preserve">
+    <value>映射鼠标</value>
+  </data>
+  <data name="DriverInstallTitle" xml:space="preserve">
+    <value>安装 Xbox 虚拟手柄驱动</value>
+  </data>
+  <data name="DriverInstallPrompt" xml:space="preserve">
+    <value>BetterJoy Direct 需要 ViGEmBus 才能创建虚拟 Xbox 手柄。&#13;
+&#13;
+完整发布包内含由 Nefarius 签名的 ViGEmBus 1.17.333.0。该项目已停止维护。是否现在启动安装程序？&#13;
+&#13;
+Windows 将显示管理员权限提示；驱动不会静默安装。</value>
+  </data>
+  <data name="DriverInstallerMissing" xml:space="preserve">
+    <value>未找到随包驱动安装程序：&#13;
+{0}&#13;
+&#13;
+请重新下载并完整解压 BetterJoy Direct。</value>
+  </data>
+  <data name="DriverInstallFailed" xml:space="preserve">
+    <value>ViGEmBus 安装程序未成功完成（退出代码：{0}）。请打开 Drivers 文件夹手动运行安装程序。</value>
+  </data>
+  <data name="DriverRestartRequired" xml:space="preserve">
+    <value>ViGEmBus 安装已经完成，但 Windows 要求重新启动。请重启 Windows 后再次运行 BetterJoy Direct。</value>
+  </data>
+  <data name="DriverInstallRetryFailed" xml:space="preserve">
+    <value>安装程序已结束，但 ViGEmBus 仍不可用。请重启 BetterJoy Direct；若仍失败，请重启 Windows。</value>
+  </data>
+  <data name="LanguageAuto" xml:space="preserve">
+    <value>自动（跟随系统）</value>
+  </data>
+  <data name="LanguageName" xml:space="preserve">
+    <value>简体中文</value>
+  </data>
+</root>

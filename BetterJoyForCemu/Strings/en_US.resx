@@ -1,0 +1,272 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">text/microsoft-resx</resheader>
+  <resheader name="version">2.0</resheader>
+  <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+  <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ProjectIdentity" xml:space="preserve">
+    <value>Author  Bilibili: {0}</value>
+  </data>
+  <data name="VideoLink" xml:space="preserve">
+    <value>Bilibili video ↗</value>
+  </data>
+  <data name="UpdateGuide" xml:space="preserve">
+    <value>Update guide</value>
+  </data>
+  <data name="CheckUpdatesAtStartup" xml:space="preserve">
+    <value>Check updates at startup</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Checking…</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Update: {0}</value>
+  </data>
+  <data name="UpdateRetry" xml:space="preserve">
+    <value>Retry update check</value>
+  </data>
+  <data name="UpdateTrayHint" xml:space="preserve">
+    <value>Open the main window for update steps</value>
+  </data>
+  <data name="UpdateCurrent" xml:space="preserve">
+    <value>Current version: {0}
+GitHub stable: {1}
+You have the current stable release.</value>
+  </data>
+  <data name="UpdateLocalNewer" xml:space="preserve">
+    <value>Current version: {0}
+GitHub stable: {1}
+Your local build is newer than the stable release. No downgrade is needed.</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>GitHub could not be checked because of a network problem, request limit, or invalid release data. Controller input remains available. Retry later or use GitHub to view Releases.</value>
+  </data>
+  <data name="UpdateVersions" xml:space="preserve">
+    <value>Current version: {0}
+New stable release: {1}</value>
+  </data>
+  <data name="UpdateInstructions" xml:space="preserve">
+    <value>1. Download BetterJoy-Direct-win-x64.zip and read the release notes.
+2. Exit the old app completely, including its tray instance.
+3. Extract all contents of the archive’s BetterJoy-Direct folder into the existing app folder and replace matching files.
+4. Run the updated app. An existing ViGEmBus installation usually needs no reinstall; follow the release notes.
+
+Overwriting replaces BetterJoyForCemu.exe.config, so language, layout, and advanced options may reset. The separate settings file is not overwritten by the release archive.
+Backing up or using a new folder is optional. To retain preferences, back up the .config first and restore individual settings afterward; do not overwrite the new .config wholesale with the old one.</value>
+  </data>
+  <data name="UpdateAssetMissing" xml:space="preserve">
+    <value>This release does not yet contain the expected Windows x64 portable archive. Check the release page later; source archives are not runnable builds.</value>
+  </data>
+  <data name="UpdateOpenPrompt" xml:space="preserve">
+    <value>Open this version’s GitHub release page?</value>
+  </data>
+  <data name="OpenPageFailed" xml:space="preserve">
+    <value>The browser could not be opened. Copy this address:</value>
+  </data>
+  <data name="WindowTitle" xml:space="preserve">
+    <value>BetterJoy Direct · Switch → Xbox</value>
+  </data>
+  <data name="WaitingInitial" xml:space="preserve">
+    <value>Waiting for a controller</value>
+  </data>
+  <data name="DriverChecking" xml:space="preserve">
+    <value>Checking the Xbox virtual controller driver…</value>
+  </data>
+  <data name="Player" xml:space="preserve">
+    <value>PLAYER {0}</value>
+  </data>
+  <data name="Disconnected" xml:space="preserve">
+    <value>Disconnected</value>
+  </data>
+  <data name="Locate" xml:space="preserve">
+    <value>Locate</value>
+  </data>
+  <data name="ConnectBluetooth" xml:space="preserve">
+    <value>Connect Bluetooth</value>
+  </data>
+  <data name="TestXbox" xml:space="preserve">
+    <value>Test Xbox input</value>
+  </data>
+  <data name="ThirdParty" xml:space="preserve">
+    <value>Other controllers</value>
+  </data>
+  <data name="Calibrate" xml:space="preserve">
+    <value>Calibrate gyro</value>
+  </data>
+  <data name="GuideTab" xml:space="preserve">
+    <value>Direct connection</value>
+  </data>
+  <data name="LogTab" xml:space="preserve">
+    <value>Connection log</value>
+  </data>
+  <data name="AdvancedTab" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
+  <data name="GuideBody" xml:space="preserve">
+    <value>01  If ViGEmBus is missing on first launch, confirm the installer prompt and Windows UAC; installation is never silent.&#13;
+02  Close older BetterJoy versions. Connect by USB, or hold the top sync button and pair in Windows.&#13;
+03  After reconnecting, release every button and wait for stable input, then open “Test Xbox input”.&#13;
+04  Capture sends F12 and Home sends Shift+Tab when Steam shortcuts are on; gyro can drive a stick or mouse.</value>
+  </data>
+  <data name="SaveRestart" xml:space="preserve">
+    <value>Save and restart</value>
+  </data>
+  <data name="AutoReconnect" xml:space="preserve">
+    <value>Auto reconnect</value>
+  </data>
+  <data name="StartInTray" xml:space="preserve">
+    <value>Start minimized</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="TrayHint" xml:space="preserve">
+    <value>Double-click the tray icon to restore BetterJoy Direct.</value>
+  </data>
+  <data name="WaitingStatus" xml:space="preserve">
+    <value>Waiting for a controller · USB or Bluetooth</value>
+  </data>
+  <data name="ConnectedStatus" xml:space="preserve">
+    <value>{0} controller(s) connected · release wake buttons before use</value>
+  </data>
+  <data name="DriverUnavailable" xml:space="preserve">
+    <value>Xbox driver unavailable · install ViGEmBus and restart</value>
+  </data>
+  <data name="DriverReady" xml:space="preserve">
+    <value>Xbox driver ready · standard controller input active · Steam shortcuts on</value>
+  </data>
+  <data name="DriverReadyNoShortcuts" xml:space="preserve">
+    <value>Xbox driver ready · standard controller input active · Steam shortcuts off</value>
+  </data>
+  <data name="SettingSaveError" xml:space="preserve">
+    <value>Could not save the setting; the current choice remains active for this run.</value>
+  </data>
+  <data name="SteamShortcutsToggle" xml:space="preserve">
+    <value>Steam shortcuts (F12 / Shift+Tab)</value>
+  </data>
+  <data name="GyroModeLabel" xml:space="preserve">
+    <value>Gyro:</value>
+  </data>
+  <data name="ButtonLayoutXbox" xml:space="preserve">
+    <value>Layout: Xbox (position)</value>
+  </data>
+  <data name="ButtonLayoutNintendo" xml:space="preserve">
+    <value>Layout: Nintendo (letter)</value>
+  </data>
+  <data name="ButtonLayoutCustom" xml:space="preserve">
+    <value>Layout: Custom</value>
+  </data>
+  <data name="ButtonLayoutHintXbox" xml:space="preserve">
+    <value>A ↔ B, X ↔ Y · click to switch</value>
+  </data>
+  <data name="ButtonLayoutHintNintendo" xml:space="preserve">
+    <value>A → A, B → B, X → X, Y → Y</value>
+  </data>
+  <data name="ButtonLayoutHintCustom" xml:space="preserve">
+    <value>Uses advanced SwapAB / SwapXY</value>
+  </data>
+  <data name="GyroOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="GyroLeftStick" xml:space="preserve">
+    <value>Map to left stick</value>
+  </data>
+  <data name="GyroRightStick" xml:space="preserve">
+    <value>Map to right stick (recommended)</value>
+  </data>
+  <data name="GyroMouse" xml:space="preserve">
+    <value>Map to mouse</value>
+  </data>
+  <data name="DriverInstallTitle" xml:space="preserve">
+    <value>Install the Xbox virtual controller driver</value>
+  </data>
+  <data name="DriverInstallPrompt" xml:space="preserve">
+    <value>BetterJoy Direct requires ViGEmBus to create a virtual Xbox controller.&#13;
+&#13;
+The complete release includes ViGEmBus 1.17.333.0 signed by Nefarius. The project has been retired. Start the installer now?&#13;
+&#13;
+Windows will request administrator approval; the driver is never installed silently.</value>
+  </data>
+  <data name="DriverInstallerMissing" xml:space="preserve">
+    <value>The bundled driver installer was not found:&#13;
+{0}&#13;
+&#13;
+Download BetterJoy Direct again and extract the complete archive.</value>
+  </data>
+  <data name="DriverInstallFailed" xml:space="preserve">
+    <value>The ViGEmBus installer did not complete successfully (exit code: {0}). Open the Drivers folder and run the installer manually.</value>
+  </data>
+  <data name="DriverRestartRequired" xml:space="preserve">
+    <value>ViGEmBus installation completed, but Windows requires a restart. Restart Windows, then run BetterJoy Direct again.</value>
+  </data>
+  <data name="DriverInstallRetryFailed" xml:space="preserve">
+    <value>The installer finished, but ViGEmBus is still unavailable. Restart BetterJoy Direct; if that fails, restart Windows.</value>
+  </data>
+  <data name="LanguageAuto" xml:space="preserve">
+    <value>Auto (system)</value>
+  </data>
+  <data name="LanguageName" xml:space="preserve">
+    <value>English</value>
+  </data>
+</root>

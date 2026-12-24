@@ -116,7 +116,7 @@ Valve 官方资料：[Steam Input 支持的设备](https://partner.steamgames.co
 
 | 配置键 | 默认值 | 作用 |
 |---|---:|---|
-| `UiLanguage` | `zh-CN` | 主界面语言，支持 `zh-CN` / `en-US` |
+| `UiLanguage` | `auto` | 主界面语言：`auto` 跟随 Windows 显示语言（中文系统显示中文，其余语言显示英文），也可设为 `zh-CN` / `en-US`；点击语言按钮会保存显式选择 |
 | `CheckForUpdates` | `true` | 正常启动时异步检查一次 GitHub 正式 Release；底部可即时切换并保存 |
 | `EnableSteamShortcuts` | `true` | Capture→F12、Home→Shift+Tab |
 | `GyroToJoyOrMouse` | `none` | `none` / `joy_left` / `joy_right` / `mouse` |

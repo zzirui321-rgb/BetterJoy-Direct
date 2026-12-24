@@ -185,12 +185,48 @@ class FeatureRegressionTests {
             if (!english.Contains(key) || String.IsNullOrWhiteSpace(english[key]))
                 Fail("Missing English UI text: " + key);
         }
-        if (chinese.Toggle().Code != "en-US" || english.Toggle().Code != "zh-CN")
-            Fail("Language toggle does not switch both ways");
-        if (UiTextCatalog.ForCode(null).Code != "zh-CN" || UiTextCatalog.ForCode("en-GB").Code != "en-US")
+        if (UiTextCatalog.ForCode("en-GB").Code != "en-US" || UiTextCatalog.ForCode("zh-TW").Code != "zh-TW"
+            || UiTextCatalog.ForCode("zh-HK").Code != "zh-TW" || UiTextCatalog.ForCode("zh-Hant").Code != "zh-TW"
+            || UiTextCatalog.ForCode("zh-SG").Code != "zh-CN" || UiTextCatalog.ForCode("zh").Code != "zh-CN"
+            || UiTextCatalog.ForCode("pt-PT").Code != "pt-BR" || UiTextCatalog.ForCode("es-MX").Code != "es-ES"
+            || UiTextCatalog.ForCode("de").Code != "de-DE" || UiTextCatalog.ForCode("sv-SE").Code != "en-US")
             Fail("Language normalization is inconsistent");
-        if (chinese["LanguageButton"] == english["LanguageButton"])
-            Fail("Language button does not expose the target language");
+        var ptBr = new System.Globalization.CultureInfo("pt-BR");
+        var zhCn = new System.Globalization.CultureInfo("zh-CN");
+        if (UiTextCatalog.ForCode("auto", zhCn).Code != "zh-CN" || UiTextCatalog.ForCode(null, zhCn).Code != "zh-CN"
+            || UiTextCatalog.ForCode("", zhCn).Code != "zh-CN")
+            Fail("Automatic language does not follow a Chinese system language");
+        if (UiTextCatalog.ForCode("auto", ptBr).Code != "pt-BR" || UiTextCatalog.ForCode("pt-BR", zhCn).Code != "pt-BR"
+            || UiTextCatalog.ForCode("auto", new System.Globalization.CultureInfo("sv-SE")).Code != "en-US"
+            || UiTextCatalog.ForCode("en-US", zhCn).Code != "en-US")
+            Fail("Available, unsupported and explicit languages do not resolve correctly");
+        if (UiTextCatalog.ForCode("zh-CN", ptBr).Code != "zh-CN")
+            Fail("An explicit language must override the system language");
+        foreach (string code in UiTextCatalog.AvailableCodes) {
+            var language = UiTextCatalog.ForCode(code);
+            if (language.Code != code)
+                Fail("Language resource does not load: " + code);
+            foreach (string key in UiTextCatalog.RequiredKeys) {
+                if (!language.Contains(key))
+                    Fail("Language " + code + " lacks text: " + key);
+            }
+            foreach (string key in UiTextCatalog.RequiredKeys) {
+                for (int slot = 0; slot < 3; slot++) {
+                    if (english[key].Contains("{" + slot + "}") != language[key].Contains("{" + slot + "}"))
+                        Fail("Language " + code + " changes the {" + slot + "} placeholder of " + key);
+                }
+            }
+        }
+        if (english["Locate"] != "Locate")
+            Fail("English locate button text changed");
+        if (UiTextCatalog.AvailableCodes.Count < 2)
+            Fail("Embedded language resources are missing");
+        foreach (string code in UiTextCatalog.AvailableCodes) {
+            if (String.IsNullOrWhiteSpace(UiTextCatalog.NameOf(code)))
+                Fail("Language has no display name: " + code);
+        }
+        if (chinese["LanguageName"] == english["LanguageName"])
+            Fail("Language drop-down names are not distinct");
 
         Type installerType = typeof(UiTextCatalog).Assembly.GetType("BetterJoyForCemu.ViGEmBusInstaller");
         if (installerType == null)

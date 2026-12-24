@@ -7,8 +7,10 @@
 ## [Unreleased]
 
 - 界面语言默认跟随 Windows 显示语言（`UiLanguage=auto`）：中文系统显示中文，其他语言显示英文。仍可用语言按钮或 `UiLanguage` 手动指定，手动选择优先。
+- 界面文字移到 `BetterJoyForCemu/Strings/*.resx`（每种语言一个文件，嵌入程序，无额外依赖）。新增语言只需添加一个 `.resx` 文件；缺少的文本回退到英文。现有语言：简体中文、繁體中文、English、Español、Português (Brasil)、Français、Deutsch、Italiano、Русский、日本語、한국어；语言按钮改为下拉框。英文“Gentle locate”按钮改为“Locate”。
 
 - The interface language now follows the Windows display language by default (`UiLanguage=auto`): Chinese systems get Chinese, every other language gets English. The language button or the `UiLanguage` setting still overrides it, and an explicit choice always wins.
+- UI text now lives in `BetterJoyForCemu/Strings/*.resx` (one file per language, embedded in the exe, no extra dependency). Adding a language only needs one more `.resx` file; missing texts fall back to English. Bundled languages: English, 简体中文, 繁體中文, Español, Português (Brasil), Français, Deutsch, Italiano, Русский, 日本語, 한국어; the language button is now a drop-down. The English “Gentle locate” button is now “Locate”.
 
 ## [Direct 0.7.5] - 2026-12-06
 

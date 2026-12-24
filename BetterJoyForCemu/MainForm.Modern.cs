@@ -16,7 +16,8 @@ namespace BetterJoyForCemu {
         private Button[] locateButtons;
         private Button bluetoothButton;
         private Button xboxTestButton;
-        private Button languageButton;
+        private ComboBox languageBox;
+        private bool updatingLanguage;
         private CheckBox steamShortcutsBox;
         private Label gyroModeLabel;
         private ComboBox gyroModeBox;
@@ -147,12 +148,21 @@ namespace BetterJoyForCemu {
             xboxTestButton.Click += (s, e) => Process.Start("joy.cpl");
             btn_open3rdP.Size = new Size(140, 35);
             AutoCalibrate.Size = new Size(128, 35);
-            languageButton = new Button { Width = 96, Height = 35 };
-            languageButton.Click += (s, e) => ToggleLanguage();
-            foreach (var button in new[] { bluetoothButton, xboxTestButton, btn_open3rdP, AutoCalibrate, languageButton }) {
+            foreach (var button in new[] { bluetoothButton, xboxTestButton, btn_open3rdP, AutoCalibrate }) {
                 StyleButton(button);
                 actions.Controls.Add(button);
             }
+            languageBox = new ComboBox {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Width = 170,
+                Margin = new Padding(3, 6, 3, 0),
+                Font = new Font("Microsoft YaHei UI", 10),
+                Cursor = Cursors.Hand
+            };
+            foreach (string code in UiTextCatalog.AvailableCodes)
+                languageBox.Items.Add(new LanguageChoice(code, UiTextCatalog.NameOf(code)));
+            languageBox.SelectedIndexChanged += (s, e) => ChangeLanguage();
+            actions.Controls.Add(languageBox);
             AutoCalibrate.Visible = allowCalibration;
             root.Controls.Add(actions, 0, 3);
 
@@ -261,10 +271,51 @@ namespace BetterJoyForCemu {
             button.Cursor = Cursors.Hand;
         }
 
-        private void ToggleLanguage() {
-            uiText = uiText.Toggle();
+        // Longer translations widen a button instead of being cut off; the original width is the minimum.
+        private static void FitButton(Button button, int minimumWidth) {
+            int wanted = TextRenderer.MeasureText(button.Text, button.Font).Width + 30;
+            button.Width = Math.Max(minimumWidth, Math.Min(240, wanted));
+        }
+
+        // Shrinks the font of a fixed-size button until its text fits on one line.
+        private static void FitFont(Button button, float startSize, float minimumSize) {
+            float size = startSize;
+            Font font = new Font(button.Font.FontFamily, size);
+            while (size > minimumSize && TextRenderer.MeasureText(button.Text, font).Width > button.Width - 14) {
+                font.Dispose();
+                size -= 0.5f;
+                font = new Font(button.Font.FontFamily, size);
+            }
+            button.Font = font;
+        }
+
+        private sealed class LanguageChoice {
+            public readonly string Code;
+            private readonly string name;
+            public LanguageChoice(string code, string name) { Code = code; this.name = name; }
+            public override string ToString() { return name; }
+        }
+
+        private void ChangeLanguage() {
+            var choice = languageBox.SelectedItem as LanguageChoice;
+            if (updatingLanguage || choice == null || choice.Code == uiText.Code) return;
+            uiText = UiTextCatalog.ForCode(choice.Code);
             ApplyLanguage();
             SaveLanguagePreference();
+        }
+
+        private void SelectCurrentLanguage() {
+            updatingLanguage = true;
+            try {
+                for (int i = 0; i < languageBox.Items.Count; i++) {
+                    if (((LanguageChoice)languageBox.Items[i]).Code == uiText.Code) {
+                        languageBox.SelectedIndex = i;
+                        break;
+                    }
+                }
+            } finally {
+                updatingLanguage = false;
+            }
         }
 
         private void ApplyLanguage() {
@@ -280,7 +331,11 @@ namespace BetterJoyForCemu {
             xboxTestButton.Text = uiText["TestXbox"];
             btn_open3rdP.Text = uiText["ThirdParty"];
             AutoCalibrate.Text = uiText["Calibrate"];
-            languageButton.Text = uiText["LanguageButton"];
+            SelectCurrentLanguage();
+            FitButton(bluetoothButton, 147);
+            FitButton(xboxTestButton, 138);
+            FitButton(btn_open3rdP, 140);
+            FitButton(AutoCalibrate, 128);
             guideTab.Text = uiText["GuideTab"];
             logTab.Text = uiText["LogTab"];
             advancedTab.Text = uiText["AdvancedTab"];

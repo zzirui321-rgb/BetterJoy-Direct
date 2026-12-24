@@ -263,6 +263,9 @@ Laden Sie BetterJoy Direct erneut herunter und entpacken Sie das komplette Archi
   <data name="DriverInstallRetryFailed" xml:space="preserve">
     <value>Das Installationsprogramm wurde beendet, aber ViGEmBus ist weiterhin nicht verfügbar. Starten Sie BetterJoy Direct neu; falls das nicht hilft, starten Sie Windows neu.</value>
   </data>
+  <data name="LanguageAuto" xml:space="preserve">
+    <value>Automatisch (System)</value>
+  </data>
   <data name="LanguageName" xml:space="preserve">
     <value>Deutsch</value>
   </data>

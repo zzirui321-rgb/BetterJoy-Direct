@@ -263,6 +263,9 @@ Vuelve a descargar BetterJoy Direct y extrae el archivo completo.</value>
   <data name="DriverInstallRetryFailed" xml:space="preserve">
     <value>El instalador terminó, pero ViGEmBus sigue sin estar disponible. Reinicia BetterJoy Direct; si no funciona, reinicia Windows.</value>
   </data>
+  <data name="LanguageAuto" xml:space="preserve">
+    <value>Automático (sistema)</value>
+  </data>
   <data name="LanguageName" xml:space="preserve">
     <value>Español</value>
   </data>

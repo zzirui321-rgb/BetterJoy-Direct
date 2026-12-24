@@ -263,6 +263,9 @@ Windows 將顯示系統管理員權限提示；驅動程式不會靜默安裝。
   <data name="DriverInstallRetryFailed" xml:space="preserve">
     <value>安裝程式已結束，但 ViGEmBus 仍無法使用。請重新啟動 BetterJoy Direct；若仍失敗，請重新啟動 Windows。</value>
   </data>
+  <data name="LanguageAuto" xml:space="preserve">
+    <value>自動（跟隨系統）</value>
+  </data>
   <data name="LanguageName" xml:space="preserve">
     <value>繁體中文</value>
   </data>

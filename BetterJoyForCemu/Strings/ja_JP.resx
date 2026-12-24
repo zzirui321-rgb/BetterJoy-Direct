@@ -263,6 +263,9 @@ BetterJoy Direct を再ダウンロードし、アーカイブ全体を展開し
   <data name="DriverInstallRetryFailed" xml:space="preserve">
     <value>インストーラーは終了しましたが、ViGEmBus がまだ利用できません。BetterJoy Direct を再起動し、改善しない場合は Windows を再起動してください。</value>
   </data>
+  <data name="LanguageAuto" xml:space="preserve">
+    <value>自動（システム）</value>
+  </data>
   <data name="LanguageName" xml:space="preserve">
     <value>日本語</value>
   </data>

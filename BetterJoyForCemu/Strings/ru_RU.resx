@@ -263,6 +263,9 @@ Windows запросит права администратора; драйвер
   <data name="DriverInstallRetryFailed" xml:space="preserve">
     <value>Установщик завершил работу, но ViGEmBus по-прежнему недоступен. Перезапустите BetterJoy Direct; если не поможет — перезагрузите Windows.</value>
   </data>
+  <data name="LanguageAuto" xml:space="preserve">
+    <value>Авто (как в системе)</value>
+  </data>
   <data name="LanguageName" xml:space="preserve">
     <value>Русский</value>
   </data>

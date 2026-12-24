@@ -12,7 +12,7 @@ namespace BetterJoyForCemu {
             "ConnectBluetooth", "TestXbox", "ThirdParty", "Calibrate", "GuideTab",
             "LogTab", "AdvancedTab", "GuideBody", "SaveRestart", "AutoReconnect", "StartInTray",
             "Exit", "TrayHint", "WaitingStatus", "ConnectedStatus", "DriverUnavailable",
-            "DriverReady", "DriverReadyNoShortcuts", "LanguageName", "SettingSaveError",
+            "DriverReady", "DriverReadyNoShortcuts", "LanguageName", "LanguageAuto", "SettingSaveError",
             "SteamShortcutsToggle", "GyroModeLabel", "GyroOff",
             "GyroLeftStick", "GyroRightStick", "GyroMouse", "DriverInstallTitle",
             "DriverInstallPrompt", "DriverInstallerMissing", "DriverInstallFailed",
@@ -75,6 +75,10 @@ namespace BetterJoyForCemu {
             if (String.IsNullOrWhiteSpace(code) || code.Trim().Equals(AutoCode, StringComparison.OrdinalIgnoreCase))
                 code = (systemCulture ?? CultureInfo.CurrentUICulture).Name;
             return Load(Match(code));
+        }
+
+        public static bool IsAuto(string code) {
+            return String.IsNullOrWhiteSpace(code) || code.Trim().Equals(AutoCode, StringComparison.OrdinalIgnoreCase);
         }
 
         private static string Match(string code) {

@@ -18,6 +18,7 @@ namespace BetterJoyForCemu {
         private Button xboxTestButton;
         private ComboBox languageBox;
         private bool updatingLanguage;
+        private bool languageIsAuto;
         private CheckBox steamShortcutsBox;
         private Label gyroModeLabel;
         private ComboBox gyroModeBox;
@@ -34,7 +35,9 @@ namespace BetterJoyForCemu {
         public static string PreviewLanguage;
 
         private void BuildModernInterface() {
-            uiText = UiTextCatalog.ForCode(PreviewLanguage ?? ConfigurationManager.AppSettings["UiLanguage"]);
+            string configuredLanguage = PreviewLanguage ?? ConfigurationManager.AppSettings["UiLanguage"];
+            languageIsAuto = UiTextCatalog.IsAuto(configuredLanguage);
+            uiText = UiTextCatalog.ForCode(configuredLanguage);
 
             SuspendLayout();
             AutoSize = false;
@@ -159,6 +162,7 @@ namespace BetterJoyForCemu {
                 Font = new Font("Microsoft YaHei UI", 10),
                 Cursor = Cursors.Hand
             };
+            languageBox.Items.Add(new LanguageChoice(UiTextCatalog.AutoCode, String.Empty));
             foreach (string code in UiTextCatalog.AvailableCodes)
                 languageBox.Items.Add(new LanguageChoice(code, UiTextCatalog.NameOf(code)));
             languageBox.SelectedIndexChanged += (s, e) => ChangeLanguage();
@@ -291,14 +295,17 @@ namespace BetterJoyForCemu {
 
         private sealed class LanguageChoice {
             public readonly string Code;
-            private readonly string name;
-            public LanguageChoice(string code, string name) { Code = code; this.name = name; }
-            public override string ToString() { return name; }
+            public string Name;
+            public LanguageChoice(string code, string name) { Code = code; Name = name; }
+            public override string ToString() { return Name; }
         }
 
         private void ChangeLanguage() {
             var choice = languageBox.SelectedItem as LanguageChoice;
-            if (updatingLanguage || choice == null || choice.Code == uiText.Code) return;
+            if (updatingLanguage || choice == null) return;
+            bool auto = UiTextCatalog.IsAuto(choice.Code);
+            if (auto == languageIsAuto && (auto || choice.Code == uiText.Code)) return;
+            languageIsAuto = auto;
             uiText = UiTextCatalog.ForCode(choice.Code);
             ApplyLanguage();
             SaveLanguagePreference();
@@ -307,12 +314,16 @@ namespace BetterJoyForCemu {
         private void SelectCurrentLanguage() {
             updatingLanguage = true;
             try {
-                for (int i = 0; i < languageBox.Items.Count; i++) {
-                    if (((LanguageChoice)languageBox.Items[i]).Code == uiText.Code) {
+                ((LanguageChoice)languageBox.Items[0]).Name = uiText["LanguageAuto"];
+                // Re-assigning the item makes the combo box repaint its new text.
+                languageBox.Items[0] = languageBox.Items[0];
+                for (int i = 1; i < languageBox.Items.Count; i++) {
+                    if (!languageIsAuto && ((LanguageChoice)languageBox.Items[i]).Code == uiText.Code) {
                         languageBox.SelectedIndex = i;
-                        break;
+                        return;
                     }
                 }
+                languageBox.SelectedIndex = 0;
             } finally {
                 updatingLanguage = false;
             }
@@ -354,7 +365,7 @@ namespace BetterJoyForCemu {
         }
 
         private void SaveLanguagePreference() {
-            SaveAppSetting("UiLanguage", uiText.Code);
+            SaveAppSetting("UiLanguage", languageIsAuto ? UiTextCatalog.AutoCode : uiText.Code);
         }
 
         private bool SaveAppSetting(string key, string value) {

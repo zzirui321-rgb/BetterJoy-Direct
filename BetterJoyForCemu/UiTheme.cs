@@ -73,6 +73,17 @@ namespace BetterJoyForCemu {
             return theme;
         }
 
+        // Labels for the Theme button. They live here, not in UiTextCatalog, so the theme does not
+        // depend on how the interface text is stored; every Chinese language code gets Chinese.
+        public static string ButtonLabel(string mode, string languageCode) {
+            bool chinese = languageCode != null && languageCode.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+            mode = NormalizeMode(mode);
+            string name = chinese
+                ? (mode == DarkMode ? "深色" : mode == LightMode ? "浅色" : "自动")
+                : (mode == DarkMode ? "Dark" : mode == LightMode ? "Light" : "Auto");
+            return (chinese ? "主题：" : "Theme: ") + name;
+        }
+
         // Anything other than "light" or "dark" (including empty or unknown values) means auto.
         public static string NormalizeMode(string code) {
             if (code != null) {

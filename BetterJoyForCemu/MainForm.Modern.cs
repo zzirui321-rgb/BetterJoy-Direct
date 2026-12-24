@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
@@ -17,6 +18,8 @@ namespace BetterJoyForCemu {
         private Button[] locateButtons;
         private Button bluetoothButton;
         private Button xboxTestButton;
+        private FlowLayoutPanel actionsPanel;
+        private readonly Dictionary<Control, int> actionWidths = new Dictionary<Control, int>();
         private Button languageButton;
         private Button themeButton;
         private Label subtitleLabel;
@@ -151,7 +154,8 @@ namespace BetterJoyForCemu {
             }
             root.Controls.Add(devices, 0, 2);
 
-            var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = true };
+            var actions = actionsPanel = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = true };
+            actions.SizeChanged += (s, e) => FitActionRow();
             bluetoothButton = new Button { Width = 147, Height = 35 };
             bluetoothButton.Click += (s, e) => Process.Start(new ProcessStartInfo("ms-settings:bluetooth") { UseShellExecute = true });
             xboxTestButton = new Button { Width = 138, Height = 35 };
@@ -304,6 +308,7 @@ namespace BetterJoyForCemu {
             AutoCalibrate.Text = uiText["Calibrate"];
             languageButton.Text = uiText["LanguageButton"];
             RefreshThemeButton();
+            FitActionRow();
             guideTab.Text = uiText["GuideTab"];
             logTab.Text = uiText["LogTab"];
             advancedTab.Text = uiText["AdvancedTab"];
@@ -331,10 +336,39 @@ namespace BetterJoyForCemu {
             SaveAppSetting("UiTheme", themeTo != null ? themeTo.Mode : UiTheme.Current.Mode);
         }
 
+        // Keeps the action buttons on one row. When the labels get wider than the window (a long
+        // translation or the theme button), the buttons give up some width, never below their text,
+        // instead of wrapping out of view; they get their own width back when there is room again.
+        private void FitActionRow() {
+            if (actionsPanel == null) return;
+            var buttons = new List<Button>();
+            int total = 0;
+            foreach (Control control in actionsPanel.Controls) {
+                if (control == AutoCalibrate && !allowCalibration) continue;
+                int preferred;
+                if (!actionWidths.TryGetValue(control, out preferred)) {
+                    preferred = control.Width;
+                    actionWidths[control] = preferred;
+                }
+                control.Width = preferred;
+                total += preferred + control.Margin.Horizontal;
+                var button = control as Button;
+                if (button != null) buttons.Add(button);
+            }
+            int excess = total - (actionsPanel.ClientSize.Width - 6);
+            for (int pass = 0; pass < 4 && excess > 0 && buttons.Count > 0; pass++) {
+                int share = Math.Max(1, excess / buttons.Count);
+                foreach (Button button in buttons) {
+                    int floor = TextRenderer.MeasureText(button.Text, button.Font).Width + 8;
+                    int cut = Math.Min(share, Math.Max(0, button.Width - floor));
+                    button.Width -= cut;
+                    excess -= cut;
+                }
+            }
+        }
+
         private void RefreshThemeButton() {
-            string mode = UiTheme.Current.Mode;
-            string name = uiText[mode == UiTheme.DarkMode ? "ThemeDark" : mode == UiTheme.LightMode ? "ThemeLight" : "ThemeAuto"];
-            themeButton.Text = String.Format(uiText["ThemeButton"], name);
+            themeButton.Text = UiTheme.ButtonLabel(UiTheme.Current.Mode, uiText.Code);
         }
 
         // An automatic theme follows Windows when the user switches between light and dark apps.

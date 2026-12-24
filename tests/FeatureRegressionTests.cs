@@ -192,10 +192,10 @@ class FeatureRegressionTests {
         if (chinese["LanguageButton"] == english["LanguageButton"])
             Fail("Language button does not expose the target language");
 
-        if (english["ThemeDark"] != "Dark" || english["ThemeLight"] != "Light" || english["ThemeAuto"] != "Auto" ||
-            !english["ThemeButton"].StartsWith("Theme") || chinese["ThemeDark"] == english["ThemeDark"] ||
-            chinese["ThemeButton"] == english["ThemeButton"])
-            Fail("Theme button labels are missing or in the wrong language catalog");
+        if (UiTheme.ButtonLabel("dark", "en-US") != "Theme: Dark" || UiTheme.ButtonLabel("light", "en-US") != "Theme: Light" ||
+            UiTheme.ButtonLabel("auto", "fr-FR") != "Theme: Auto" || UiTheme.ButtonLabel("dark", "zh-CN") != "主题：深色" ||
+            UiTheme.ButtonLabel("dark", "zh-TW") == UiTheme.ButtonLabel("dark", "en-US") || UiTheme.ButtonLabel(null, "en-US") != "Theme: Auto")
+            Fail("Theme button labels are wrong");
         if (!UiTheme.ForCode("dark", false).IsDark || UiTheme.ForCode("light", true).IsDark)
             Fail("An explicit theme must override the Windows setting");
         if (!UiTheme.ForCode("auto", true).IsDark || UiTheme.ForCode("auto", false).IsDark)
